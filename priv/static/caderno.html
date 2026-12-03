@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173430">
+  <title>Caderno de mensageria · Backend Atlas</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="assets/foundation.css">
+  <link rel="stylesheet" href="assets/caderno.css">
+</head>
+<body>
+<a class="skip-link" href="#reading">Ir para o conteúdo</a>
+<header class="studio-header" lang="en">
+  <div class="studio-header-inner">
+    <a class="wordmark" href="/" aria-label="Backend Atlas home"><span class="atlas-mark" aria-hidden="true"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 17 11 3h3l8 14-4 3-6-11-5 9z M9.5 16h5"/></svg></span><span>Backend <b>Atlas</b></span></a>
+    <nav class="studio-nav" aria-label="Messaging labs">
+      <a href="/labs/mensageria/capacidade" aria-label="Throughput"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M2 12h5l3-7 4 14 3-7h5"/></svg><span class="nav-full">Throughput</span><span class="nav-short">Throughput</span></a>
+      <a href="/labs/mensageria" aria-label="Failure modes"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="m2 8 10-5 10 5-10 5z M3 12l9 5 9-5 M3 16l9 5 9-5"/></svg><span class="nav-full">Failure modes</span><span class="nav-short">Failures</span></a>
+      <a href="/labs/mensageria/distribuicao" aria-label="Distribution"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M6 4v11a4 4 0 0 0 4 4h2 M6 10h7a4 4 0 0 0 4-4V4 M14 7l3-3 3 3"/></svg><span class="nav-full">Distribution</span><span class="nav-short">Distribution</span></a>
+      <a href="/labs/mensageria/comparar" aria-label="A/B bench"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 5h18v14H3z M3 9h18 M9 9v10"/></svg><span class="nav-full">A/B bench</span><span class="nav-short">A/B</span></a>
+      <a href="/labs/mensageria/brokers/broadway" aria-label="Broker labs"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M10 4 7 20 M17 4l-3 16 M4 9h16 M3 15h16"/></svg><span class="nav-full">Broker labs</span><span class="nav-short">Brokers</span></a>
+      <a href="/labs/mensageria/comparar?tab=guide" aria-label="Service guide"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 4h6c2 0 3 1 3 2 0-1 1-2 3-2h6v15h-6c-2 0-3 1-3 2 0-1-1-2-3-2H3z M12 6v14"/></svg><span class="nav-full">Service guide</span><span class="nav-short">Guide</span></a>
+    </nav>
+    <a class="studio-handbook" href="#reading" aria-current="page"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 4h6c2 0 3 1 3 2 0-1 1-2 3-2h6v15h-6c-2 0-3 1-3 2 0-1-1-2-3-2H3z M12 6v14"/></svg> Handbook</a>
+  </div>
+</header>
+<main id="reading" tabindex="-1">
+  <div class="book-hero">
+    <div class="book-intro">
+      <p class="eyeline">Caderno de mensageria</p>
+      <h1>Entre a entrega e o efeito</h1>
+      <p>Uma cobrança foi lançada e o processo caiu antes da confirmação. O próximo consumidor enxerga uma pendência. O cliente já enxerga a cobrança.</p>
+    </div>
+    <figure class="probe">
+      <figcaption>Queda antes da confirmação <span>SQS · uma publicação</span></figcaption>
+      <dl>
+        <div><dt>Tentativas de entrega</dt><dd><i style="--units:2"></i><b>2</b></dd></div>
+        <div><dt>Efeitos sem deduplicação</dt><dd><i style="--units:2"></i><b>2</b></dd></div>
+        <div><dt>Efeitos com chave atômica</dt><dd><i style="--units:1"></i><b>1</b></dd></div>
+      </dl>
+    </figure>
+  </div>
+<div id="caderno-trafego"></div>
+<script>
+if (location.protocol === "http:" || location.protocol === "https:") {
+  const monitor = document.createElement("iframe");
+  monitor.id = "caderno-monitor";
+  monitor.title = "Tráfego ao vivo desta aba";
+  monitor.src = "/labs/mensageria/monitor";
+  window.addEventListener("message", (event) => {
+    if (event.origin !== location.origin || event.source !== monitor.contentWindow) return;
+    const data = event.data;
+    if (data && data.type === "atlas:monitor-size" && Number.isFinite(data.height)) {
+      monitor.style.height = Math.ceil(Math.max(44, data.height)) + "px";
+    }
+  });
+  document.getElementById("caderno-trafego").append(monitor);
+}
+</script>
+<div class="book-layout">
+<nav class="book-index" aria-label="Seções do caderno">
+  <h2>Neste caderno</h2>
+  <a href="#mesa">Vazão e rajadas</a>
+  <a href="#protocolos">Prever o resultado</a>
+  <a href="#bancada">Comparar entregas</a>
+  <a href="#roteiros">Os sete roteiros</a>
+  <a href="#camadas">Arquitetura</a>
+  <a href="#ampliar">Extensão</a>
+  <a href="#referencias">Referências</a>
+</nav>
+<div class="chapters">
+<section id="mesa"><h2>Vazão e rajadas</h2>
+<p>Na <a href="/labs/mensageria/capacidade">sala de vazão</a>, deixe o produtor a 10 eventos/s, dois leitores a 2 eventos/s e duas partições Kafka com chaves alternadas. Em cinco segundos o grupo conclui 20 dos 50 IDs. Sobram 15 por partição. Reduza o produtor a zero para acompanhar a drenagem.</p>
+<h3>O que muda quando os 40 IDs chegam juntos?</h3>
+<p>Selecione <strong>Em rajadas</strong> em Ritmo da origem. A média do ciclo continua em 10 eventos/s. O pico chega logo no primeiro segundo. Selecione o nome de um serviço para ler a conta daquela janela e o prazo para esvaziar o saldo com a produção em zero.</p>
+<div class="wrap graph-wrap"><table class="burst-comparison"><caption>IDs pendentes ao fim de cada segundo</caption><thead><tr><th scope="col">Carga no Kafka</th><th scope="col">Após 1 s</th><th scope="col">Após 2 s</th><th scope="col">Após 3 s</th><th scope="col">Após 4 s</th></tr></thead><tbody><tr class="steady"><th scope="row">10 por segundo</th><td><b>6</b><i style="--value:6%" aria-hidden="true"></i></td><td><b>12</b><i style="--value:12%" aria-hidden="true"></i></td><td><b>18</b><i style="--value:18%" aria-hidden="true"></i></td><td><b>24</b><i style="--value:24%" aria-hidden="true"></i></td></tr><tr class="burst"><th scope="row">40 em rajada</th><td><b>36</b><i style="--value:36%" aria-hidden="true"></i></td><td><b>32</b><i style="--value:32%" aria-hidden="true"></i></td><td><b>28</b><i style="--value:28%" aria-hidden="true"></i></td><td><b>24</b><i style="--value:24%" aria-hidden="true"></i></td></tr></tbody></table></div>
+<p>Com dois leitores de 2/s e duas partições equilibradas, os 24 pendentes levam seis segundos virtuais para drenar. No mapa, siga o link de P0 até o seu leitor e verifique quem assume cada parte do trabalho.</p>
+<p>A tela <a href="/labs/mensageria">Falhas</a> recebe os mesmos IDs. Marque a próxima mensagem como venenosa e acompanhe tentativas, efeitos e destinos. Os trabalhadores dessa bancada avançam uma fase por ciclo, o que permite inspecionar a queda entre aplicar um efeito e confirmar a entrega.</p>
+<p>Na <a href="/labs/mensageria/distribuicao?profile=kafka&amp;mode=shared&amp;partitions=3">distribuição Kafka</a>, acompanhe offsets e atribuições para diferentes chaves. Ao trocar a topologia, o mapa projeta como os mesmos IDs teriam sido roteados naquela configuração.</p>
+</section>
+<section id="protocolos"><h2>Preveja antes de rodar</h2>
+<p>Escolha a leitura que você espera encontrar. Depois abra uma bancada com a mesma configuração e acompanhe os contadores. Cada ensaio abre em outra aba.</p>
+<div id="prediction-picker" hidden>
+  <label for="prediction-case">Caso para investigar</label>
+  <select id="prediction-case">
+    <option value="confirm">RabbitMQ · O confirm do produtor se perdeu</option>
+    <option value="isr">Kafka · Um broker caiu</option>
+    <option value="dlx">RabbitMQ · O confirm interno do DLX se perdeu</option>
+    <option value="skew">Kafka · Um broker lidera duas partições</option>
+  </select>
+</div>
+<article class="prediction" data-question="confirm">
+  <h3>RabbitMQ · A resposta ao produtor se perdeu</h3>
+  <p>A fila quorum gravou M001. O produtor perdeu o confirm e republicou. Dois consumidores estão saudáveis e o destino faz deduplicação atômica pelo ID de negócio.</p>
+  <form><fieldset><legend>Quantas entregas, reentregas do broker e efeitos aparecem para M001?</legend>
+    <label><input type="radio" name="answer" value="a">2 entregas, 1 reentrega e 1 efeito</label>
+    <label><input type="radio" name="answer" value="b">2 entregas, 0 reentregas e 1 efeito</label>
+    <label><input type="radio" name="answer" value="c">1 entrega, 0 reentregas e 1 efeito</label>
+    </fieldset><button type="submit">Conferir previsão</button></form>
+  <p class="prediction-result" role="status"></p>
+  <details class="prediction-proof"><summary>Revelar a explicação</summary><p>O segundo publish cria um segundo envelope com o mesmo ID de negócio. Ambas as entregas são iniciais. A deduplicação no destino suprime o segundo efeito. A contagem do produtor ainda separa os envelopes gravados das confirmações observadas.</p></details>
+  <a class="book-run" href="/labs/mensageria/capacidade?servico=rabbitmq&amp;ensaio=confirm-perdido#live-rabbitmq" target="_blank" rel="noopener">Observar os dois envelopes ↗</a>
+</article>
+<article class="prediction" data-question="isr">
+  <h3>Kafka · Leitura durante a perda de uma réplica</h3>
+  <p>Duas partições têm RF 2, ambas as cópias estão no ISR, o mínimo é 2 e o produtor usa <code>acks=all</code>. O controlador continua disponível. Depois de acumular registros confirmados, você derruba um dos dois brokers.</p>
+  <form><fieldset><legend>O que o consumidor e o produtor conseguem fazer após a eleição limpa?</legend>
+    <label><input type="radio" name="answer" value="a">Ler registros confirmados e receber recusa nas novas escritas</label>
+    <label><input type="radio" name="answer" value="b">Ler e gravar apenas na partição cujo líder permaneceu ligado</label>
+    <label><input type="radio" name="answer" value="c">Manter só a escrita até a volta da segunda réplica</label>
+  </fieldset><button type="submit">Conferir previsão</button></form>
+  <p class="prediction-result" role="status"></p>
+  <details class="prediction-proof"><summary>Revelar a explicação</summary><p>Cada partição tem uma cópia elegível disponível. O líder atende a leitura do log já confirmado. O mínimo de dois membros em sincronia impede novas escritas com esta configuração. A sequência pode ser vista nos campos de líder, ISR, lag e recusas.</p></details>
+  <a class="book-run" href="/labs/mensageria/capacidade?servico=kafka&amp;ensaio=eleicao-e-isr#cap-cluster" target="_blank" rel="noopener">Derrubar um broker ↗</a>
+</article>
+<article class="prediction" data-question="dlx">
+  <h3>RabbitMQ · O destino voltou e o confirm se perdeu</h3>
+  <p>Três IDs foram rejeitados com o destino do DLX indisponível. Zere a origem. O destino volta, recebe os três IDs e perde apenas o confirm interno do primeiro. Uma janela depois todas as confirmações chegam.</p>
+  <form><fieldset><legend>Quantas cópias ficam no destino de cada estratégia e quantos IDs únicos o caminho protegido confirma?</legend>
+    <label><input type="radio" name="answer" value="a">Padrão 0, protegido 3 cópias e 3 IDs únicos</label>
+    <label><input type="radio" name="answer" value="b">Padrão 3, protegido 4 cópias e 3 IDs únicos</label>
+    <label><input type="radio" name="answer" value="c">Padrão 0, protegido 4 cópias e 3 IDs únicos</label>
+  </fieldset><button type="submit">Conferir previsão</button></form>
+  <p class="prediction-result" role="status"></p>
+  <details class="prediction-proof"><summary>Revelar a explicação</summary><p>O DLX padrão liberou as três rejeições durante a indisponibilidade. A estratégia protegida conservou as três. Ao restabelecer o destino, ele recebeu as três cópias. Perder a resposta do primeiro envio manteve aquele ID na origem até a próxima tentativa. No destino aparecem quatro envelopes para três chaves de negócio.</p></details>
+  <a class="book-run" href="/labs/mensageria/capacidade?servico=rabbitmq&amp;ensaio=dlx-indisponivel#live-rabbitmq" target="_blank" rel="noopener">Seguir os dois caminhos do DLX ↗</a>
+</article>
+<article class="prediction" data-question="skew">
+  <h3>Kafka · O terceiro broker ainda tem banda livre</h3>
+  <p>Quatro partições recebem 3 IDs/s cada uma. B1 lidera P0 e P3, B2 lidera P1 e B3 lidera P2. Cada broker pode servir 4 registros/s, e há um leitor de 4/s para cada partição.</p>
+  <form><fieldset><legend>Com essa distribuição, quanto o grupo lê por segundo agora e qual entrada contínua ele sustentaria sem fazer o lag crescer?</legend>
+    <label><input type="radio" name="answer" value="a">Lê 10 IDs/s e sustenta 8 IDs/s</label>
+    <label><input type="radio" name="answer" value="b">Lê 10 IDs/s e sustenta 10 IDs/s</label>
+    <label><input type="radio" name="answer" value="c">Lê 8 IDs/s e sustenta 8 IDs/s</label>
+  </fieldset><button type="submit">Conferir previsão</button></form>
+  <p class="prediction-result" role="status"></p>
+  <details class="prediction-proof"><summary>Revelar a explicação</summary><p>B1 recebe 6 e serve 4. Os outros dois recebem e servem 3 cada. O grupo lê 4 + 3 + 3 = 10, deixando dois por segundo em B1. Como metade da entrada pertence a B1, a maior taxa equilibrada que ele acompanha é 4 ÷ ½ = 8 IDs/s.</p></details>
+  <a class="book-run" href="/labs/mensageria/capacidade?servico=kafka&amp;ensaio=tres-brokers#cap-kafka-budget" target="_blank" rel="noopener">Ver a distribuição 2 · 1 · 1 ↗</a>
+</article>
+<details class="book-protocols"><summary>Outras investigações reproduzíveis</summary>
+  <ul>
+    <li><a href="/labs/mensageria/capacidade?servico=rabbitmq&amp;ensaio=dlx-indisponivel#live-rabbitmq" target="_blank" rel="noopener">RabbitMQ · A fila de falhas caiu</a><span>Compare duas estratégias e descubra onde o ID fica até a volta do destino.</span></li>
+    <li><a href="/labs/mensageria/capacidade?servico=rabbitmq&amp;ensaio=queda-do-no#live-rabbitmq" target="_blank" rel="noopener">RabbitMQ · O nó da classic caiu</a><span>Acompanhe os confirms em cada fila enquanto a quorum ainda tem dois membros.</span></li>
+    <li><a href="/labs/mensageria/capacidade?servico=rabbitmq&amp;ensaio=prefetch-sem-ack#live-rabbitmq" target="_blank" rel="noopener">RabbitMQ · Efeitos prontos e crédito esgotado</a><span>Observe dois consumidores com prefetch 1 e ACK retido.</span></li>
+    <li><a href="/labs/mensageria/capacidade?servico=rabbitmq&amp;ensaio=leitor-lento#rb-channel-controls" target="_blank" rel="noopener">RabbitMQ · Um leitor parado, outro a 8/s</a><span>Mude o prefetch de 1 para 8 e confira quantas entregas continuam reservadas a C1.</span></li>
+    <li><a href="/labs/mensageria/capacidade?servico=kafka&amp;ensaio=banda#cap-kafka-budget" target="_blank" rel="noopener">Kafka · 1 × 2 brokers</a><span>Mantenha quatro partições e meça o limite do fetch.</span></li>
+    <li><a href="/labs/mensageria/capacidade?servico=kafka&amp;ensaio=replica-atrasada#cap-copy-grid" target="_blank" rel="noopener">Kafka · O broker regressou fora do ISR</a><span>Compare uma origem de 4/s com uma réplica que recupera 2 posições/s.</span></li>
+    <li><a href="/labs/mensageria/capacidade?servico=sqs&amp;ensaio=corrida-de-recibos#live-sqs" target="_blank" rel="noopener">SQS · Um trabalho, dois recibos</a><span>O handler leva quatro segundos e a visibilidade vence em dois.</span></li>
+    <li><a href="/labs/mensageria/capacidade?servico=sqs&amp;ensaio=grupos-fifo#sqs-fifo" target="_blank" rel="noopener">SQS FIFO · Um grupo espera, o outro continua</a><span>Siga M001 durante a invisibilidade e observe as exclusões do outro grupo.</span></li>
+    <li><a href="/labs/mensageria/capacidade?servico=mongo&amp;ensaio=janela-do-oplog#live-mongo" target="_blank" rel="noopener">MongoDB · Dois cursores, uma janela finita</a><span>Pause um cursor enquanto o outro acompanha as escritas.</span></li>
+    <li><a href="/labs/mensageria/capacidade?servico=mongo&amp;ensaio=colecao-recriada#mongo-collection" target="_blank" rel="noopener">MongoDB · Mesmo nome, outra coleção</a><span>Compare resumeAfter e startAfter com o token de invalidate e observe a nova geração de estudo.pedidos.</span></li>
+    <li><a href="/labs/mensageria/capacidade?servico=redis&amp;ensaio=socket-lento#redis-socket" target="_blank" rel="noopener">Redis · Onde o assinante acumula trabalho?</a><span>Interrompa a leitura do socket e compare a memória pendente antes e depois do envio.</span></li>
+    <li><a href="/labs/mensageria/capacidade?servico=redis&amp;ensaio=canal-e-padrao#live-redis" target="_blank" rel="noopener">Redis · Uma publicação, duas notificações</a><span>Compare a entrega por canal com a entrega por padrão para o mesmo cliente.</span></li>
+  </ul>
+</details></section><section id="bancada"><h2>Comparar entregas</h2>
+<p>Abra <a href="/labs/mensageria/comparar?cenario=offline&amp;a=sqs&amp;b=redis" target="_blank" rel="noopener">SNS + SQS × Redis em uma nova aba</a>. O ensaio já começa com o cenário Consumidor desconectado. Acompanhe a publicação automática com o consumidor desconectado. A primeira coluna mostra uma cópia retida na fila. A segunda registra a publicação que passou sem alcançar o assinante. Antes de reconectar, já é possível prever qual consumidor ainda pode aplicar o efeito.</p>
+<div class="grid"><article class="card"><span class="label">Operar</span><h3>Um controle, duas execuções</h3><p>Executar, pausar e rever o diário mantêm os dois perfis no mesmo ponto. Em uma posição anterior, uma intervenção manual válida cria uma nova continuação. O botão “Ir ao fim” recupera o restante do percurso enquanto você estiver apenas inspecionando. Trocar o serviço reconstrói aquele histórico sob regras diferentes. Trocar o roteiro inicia outro ensaio.</p></article>
+<article class="card"><span class="label">Inspecionar</span><h3>Do componente ao ID</h3><p>O ID aparece no nó que ainda guarda a cópia. Abra o inspetor para fixar um evento e ver seu envelope, entregas, efeitos e progresso. Cada evento do ID indica o comando que você pode rever, inclusive quando dois comandos ocorrem no mesmo tick. Na linha do tempo, cada comando ganha uma linha com as respostas dos dois serviços.</p></article>
+<article class="card"><span class="label">Explicar</span><h3>Qual progresso sobrevive?</h3><p>Para cada perfil o guia liga armazenamento, confirmação, vantagem e risco à documentação do serviço. A conclusão do roteiro é calculada a partir das entregas e efeitos observados.</p></article></div>
+<aside class="note"><p><strong>Experimento manual.</strong> Selecione “Queda após o efeito”, use o par sugerido de SQS e ative o efeito idempotente apenas em B. Após a segunda entrega, A mostra dois efeitos, B mostra um efeito e uma supressão. Use a régua para rever a primeira tentativa ou clique em um comando na linha do tempo para inspecionar aquele instante.</p></aside>
+<p>Na tela de distribuição, acompanhe os primeiros quatro IDs da fonte. Em duas filas assinantes, A e B recebem quatro cada. Ao compartilhar uma fila, o percurso escolhido entrega dois para cada worker. Em um grupo Kafka com uma única partição atribuída a A, as quatro leituras ficam com A. A topologia explica os três resultados.</p>
+</section>
+<section id="roteiros"><h2>Os sete roteiros</h2>
+<p>Cada célula abaixo foi obtida executando o roteiro completo com uma publicação e o efeito padrão. Leia o par como <strong>entregas / aplicações do efeito</strong>. Duas entregas e um efeito podem indicar que a primeira tentativa falhou antes de produzir qualquer resultado.</p>
+<div class="wrap matrix-wrap" role="region" tabindex="0" aria-label="Entregas e efeitos dos sete roteiros por serviço"><table class="matrix"><thead><tr><th scope="col">Roteiro</th><th scope="col">SNS + SQS</th><th scope="col">RabbitMQ</th><th scope="col">Kafka</th><th scope="col">MongoDB</th><th scope="col">Redis</th></tr></thead><tbody><tr><th scope="row">Entrega sem falha</th><td >1 / 1</td><td >1 / 1</td><td >1 / 1</td><td >1 / 1</td><td >1 / 1</td></tr><tr><th scope="row">Consumidor desconectado</th><td >1 / 1</td><td >1 / 1</td><td >1 / 1</td><td >1 / 1</td><td class="loss">0 / 0</td></tr><tr><th scope="row">Queda após o efeito</th><td class="repeat">2 / 2</td><td class="repeat">2 / 2</td><td class="repeat">2 / 2</td><td class="repeat">2 / 2</td><td >1 / 1</td></tr><tr><th scope="row">Erro no processamento</th><td >2 / 1</td><td >2 / 1</td><td >2 / 1</td><td >2 / 1</td><td class="loss">1 / 0</td></tr><tr><th scope="row">Confirmação antecipada</th><td class="loss">1 / 0</td><td class="loss">1 / 0</td><td class="loss">1 / 0</td><td class="loss">1 / 0</td><td class="loss">1 / 0</td></tr><tr><th scope="row">Retenção esgotada</th><td class="loss">0 / 0</td><td >1 / 1</td><td class="loss">0 / 0</td><td class="loss">0 / 0</td><td class="loss">0 / 0</td></tr><tr><th scope="row">Mensagem venenosa</th><td >2 / 0</td><td >2 / 0</td><td >3 / 0</td><td >3 / 0</td><td class="loss">1 / 0</td></tr></tbody></table></div>
+<p class="fine">No Redis, a tentativa de confirmar é inócua. No roteiro de confirmação antecipada, o push já chegou ao cliente quando a queda descarta seu buffer. Nos outros perfis o avanço do progresso explica a ausência do efeito. Duas células iguais podem ter causas diferentes.</p>
+<aside class="note"><p><strong>Mensagem venenosa.</strong> Com o par SQS e RabbitMQ, os dois lados chegam a duas tentativas e nenhum efeito. Inspecione a oitava ação. O worker RabbitMQ já rejeitou o envelope para o DLX. O SQS ainda espera o vencimento da visibilidade e a nova tentativa de leitura. No modo manual, “Reenviar da DLQ” devolve o ID à origem. No SQS, compare o novo envelope com o ID de negócio preservado.</p></aside><div class="pair"><article class="card"><h3>Relógio e retenção</h3><p>No roteiro A/B, cada comando de relógio avança o tempo virtual. A visibilidade do SQS vence em 2 unidades. Em 8 unidades o modelo expira a cópia SQS, limpa os segmentos Kafka elegíveis e gira o oplog sob tráfego de fundo. RabbitMQ usa fila sem TTL e Redis usa canal efêmero. A velocidade da animação é independente desses prazos.</p></article>
+<article class="card"><h3>Fronteira de fidelidade</h3><p>O perfil fixa a topologia e uma política do cliente. No SQS Standard outras ordens e duplicatas são possíveis. No Kafka o grupo usa commit explícito e reset para <code>earliest</code>. No MongoDB a aplicação salva um token e a retomada depende da janela do oplog. Replicação, eleição e latência de rede ficam como temas de outros experimentos.</p></article></div></section>
+<section id="camadas"><h2>Arquitetura do laboratório</h2>
+<p>Uma função do domínio recebe dados e devolve outro valor. Assim, “cobrar o pedido” é uma transição pura dentro da simulação. Em uma integração de pagamentos, cobrar de verdade seria uma ação externa. Essa fronteira deixa o mesmo ensaio reproduzível na interface e no IEx.</p>
+<div class="layer"><div><span class="label">Domínio</span><h3>Messaging</h3></div><p><code>Engine.step/2</code> delega as regras de roteamento, processamento e expiração a <code>Transport</code>, <code>Worker</code>, <code>Retention</code> e <code>DeadLetter</code>. <code>State</code> mantém IDs estáveis, recibos, posição lida, progresso confirmado e efeitos. <code>View</code> projeta métricas sem apagar a diferença entre mensagem local, retida e alcançável.</p></div>
+<div class="layer"><div><span class="label">Aplicação</span><h3>Lab</h3></div><p><code>Script</code> define comandos. <code>Session</code> guarda as ações executadas e as futuras. <code>Replay</code> aplica o prefixo escolhido nos dois motores e agrupa os eventos emitidos por comando. Uma mudança de idempotência por lado afeta apenas o destino escolhido. <code>Finding</code> lê o resultado. <code>Catalog</code> guarda hipóteses e referências. <code>Distribution</code> calcula a atribuição dos IDs sob topologias sem falha. Nenhum desses módulos conhece sockets, arquivos ou HTML.</p></div>
+<div class="layer"><div><span class="label">Simulação contínua</span><h3>Observatory</h3></div><p><code>Flow</code> avança o relógio virtual, admite publicações segundo a capacidade e distribui a mesma intenção a cinco linhas. <code>Traffic</code> determina falhas pela semente. <code>Consumer</code> executa uma fase por leitor, <code>Membership</code> trata a troca de leitores e <code>Projection</code> prepara as leituras de capacidade e progresso. Nenhum desses módulos depende de processos ou rede.</p></div>
+<div class="layer"><div><span class="label">Vazão</span><h3>Capacity</h3></div><p><code>Model.step/1</code> fecha uma janela de um segundo. Kafka atribui as partições a leitores e agrega o atraso por líder. As assinaturas independentes contabilizam cópias e IDs concluídos separadamente. <code>Room</code> agenda as janelas e fornece a mesma projeção às páginas da aba.</p></div>
+<div class="layer"><div><span class="label">Infraestrutura</span><h3>RunCache</h3></div><p>O supervisor inicia o processo local que mantém a última transição da mesa por aba. A inspeção se reconecta à fonte da aba. A chave referencia apenas memória do servidor e a retenção dessa sessão é independente do relógio dos serviços simulados.</p></div>
+<div class="layer"><div><span class="label">Apresentação</span><h3>LiveView</h3></div><p><code>LabLive</code> converte eventos de formulário em intenções validadas. Seus componentes recebem projeções prontas. <code>DistributionLive</code> trata os controles da segunda bancada. <code>ObservatoryLive</code> entrega projeções aos controles, às linhas e ao mapa da mesa. O temporizador só agenda o próximo comando, e cada reprodução recebe um identificador para descartar pulsos antigos depois de pausar ou reiniciar.</p></div>
+<div class="layer"><div><span class="label">Infraestrutura</span><h3>OTP e navegador</h3></div><p>O supervisor inicia Phoenix.PubSub e o Endpoint Bandit em loopback. O PubSub interno serve ao transporte da interface. O navegador mantém o diário, a posição de inspeção, o modo e a velocidade da bancada principal em <code>sessionStorage</code>. Na reconexão, o servidor aceita apenas nomes de operações conhecidos e reexecuta o diário. O estado da experiência de distribuição vive no processo da sua página.</p></div>
+<p>Em termos de <em>Grokking Simplicity</em>, comandos e observações são dados, <code>step</code> e <code>view</code> são cálculos e o timer, o WebSocket e o armazenamento da aba são ações. A regra de dependência da Clean Architecture aparece no código quando a interface importa o domínio e o domínio compila sem Phoenix.</p>
+<aside class="note"><p><strong>Por que manter um diário?</strong> Alterar um perfil a meio do estudo precisa recalcular o que aquele serviço teria feito desde a publicação. Copiar o estado de uma fila para um log fabricaria um passado impossível. O limite de 96 intervenções manuais, além dos passos guiados, mantém essa reconstrução pequena por aba.</p></aside>
+</section><section id="ampliar"><h2>Como acrescentar o próximo laboratório</h2>
+<div class="pair"><article class="card"><h3>Outro serviço de mensageria</h3><ol class="steps"><li>Descreva o que sobrevive à queda e de quem é o checkpoint. Cite o contrato primário e fixe a configuração.</li><li>Acrescente um perfil no catálogo, nas regras puras de entrega e na projeção. Defina o significado de receber, falhar, confirmar e expirar.</li><li>Inclua os nós no diagrama e valide um traço que distinga o novo serviço dos existentes. Na distribuição, modele apenas os modos suportados.</li></ol></article>
+<article class="card"><h3>Outro conceito de backend</h3><ol class="steps"><li>Crie um contexto próprio, por exemplo <code>BackendAtlas.Cache</code> para expiração de chaves. Escolha uma pergunta observável.</li><li>Defina comandos, estado, transições e indicadores do novo conceito. Encapsule o roteiro no seu caso de uso.</li><li>Registre uma rota em <code>/labs</code>, um link de navegação e uma LiveView que converta gestos em comandos. Reutilize controles quando tiverem o mesmo significado.</li></ol></article></div>
+<p><strong>Critério de entrada.</strong> Um revisor consegue prever o resultado com a fonte citada, reproduzi-lo por comandos e reconhecer na tela o instante em que os cenários divergem. Invariantes específicos merecem um teste curto. Formatação, compilação sem avisos, ExUnit, Credo estrito e Dialyzer estão reunidos em <code>mix quality</code>.</p>
+</section><section id="referencias"><h2>Referências de projeto e protocolos</h2>
+<div class="refs"><a href="https://www.manning.com/books/grokking-simplicity">Eric Normand · Grokking Simplicity</a><a href="https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html">R. C. Martin · The Clean Architecture</a><a href="https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html">AWS · Fan-out</a><a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html">AWS · Visibilidade</a><a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-configure-dead-letter-queue-redrive.html">AWS · Redrive da DLQ</a><a href="https://www.rabbitmq.com/docs/dlx">RabbitMQ · Dead letter exchanges</a><a href="https://www.rabbitmq.com/docs/confirms">RabbitMQ · Acknowledgements</a><a href="https://kafka.apache.org/43/javadoc/org/apache/kafka/clients/consumer/KafkaConsumer.html">Kafka · Posição e commit</a><a href="https://www.mongodb.com/docs/manual/changestreams/">MongoDB · Change streams</a><a href="https://redis.io/docs/latest/develop/pubsub/">Redis · Pub/Sub</a></div>
+</section>
+</div>
+</div>
+<footer>Backend Atlas · Laboratório local em Elixir e Phoenix LiveView</footer>
+</main>
+<script src="assets/caderno.js" defer></script>
+</body>
+</html>

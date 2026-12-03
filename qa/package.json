@@ -1,0 +1,11 @@
+{
+  "name": "backend-atlas-qa",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "playwright test",
+    "browsers": "playwright install chromium webkit"
+  },
+  "devDependencies": { "playwright": "1.65.0" }
+}

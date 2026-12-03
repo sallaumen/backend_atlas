@@ -1,0 +1,33 @@
+name: Quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      MIX_ENV: test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+        with:
+          version-file: .tool-versions
+          version-type: strict
+      - run: mix deps.get --check-locked
+      - run: bin/mix quality
+      - name: Exercise the RabbitMQ consumer
+        run: |
+          bin/brokers up rabbitmq
+          ATLAS_BROADWAY=rabbitmq bin/mix run qa/broadway_single.exs
+      - name: Exercise the Kafka consumer
+        run: |
+          bin/brokers up kafka
+          ATLAS_BROADWAY=kafka bin/mix run qa/broadway_single.exs

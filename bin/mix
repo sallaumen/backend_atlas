@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+project=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$project"
+if [ -x ".runtime/installs/elixir/1.20.5-otp-29/bin/mix" ] && [ -x ".runtime/installs/otp/29.1.3/bin/erl" ]; then
+  PATH="$project/.runtime/installs/elixir/1.20.5-otp-29/bin:$project/.runtime/installs/otp/29.1.3/bin:$PATH"
+  export PATH
+fi
+if [ -x "$project/.runtime/native-tools/bin/cmake" ]; then
+  export PATH="$project/.runtime/native-tools/bin:$PATH"
+fi
+exec mix "$@"

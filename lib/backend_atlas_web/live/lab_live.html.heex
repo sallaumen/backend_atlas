@@ -1,0 +1,283 @@
+<div
+  id="messaging-studio"
+  class="studio"
+  data-study-page={@tab}
+  phx-hook="PlaybackKeys"
+  data-playback={if @tab == :bench and @mode == "guided", do: "guided", else: "off"}
+  style={"--playback-rate: #{@speed}; --signal-cadence: #{min(1300, div(@interval_ms * 78, 100))}ms"}
+>
+  <a href="#workspace" class="skip-link">Ir para o conteúdo</a>
+  <BackendAtlasWeb.Studio.bar tab={@tab} />
+  <main
+    id="workspace"
+    class={["studio-main", @tab in [:guide, :timeline] && "studio-reading"]}
+    tabindex="-1"
+  >
+    <header class="studio-heading">
+      <div>
+        <h1>{current_title(@tab)}</h1>
+        <p>{subtitle(@tab)}</p>
+      </div>
+      <div :if={@tab == :bench} class="mode-switch" role="group" aria-label="Tipo de controle">
+        <button
+          type="button"
+          phx-click="mode"
+          phx-value-mode="guided"
+          aria-pressed={to_string(@mode == "guided")}
+        >
+          <.icon name={:timeline} size={15} />Roteiro guiado
+        </button>
+        <button
+          type="button"
+          phx-click="mode"
+          phx-value-mode="manual"
+          aria-pressed={to_string(@mode == "manual")}
+        >
+          <.icon name={:sliders} size={15} />Manual
+        </button>
+      </div>
+    </header>
+    <BackendAtlasWeb.CapacityPanel.panel
+      view={@capacity}
+      running={@capacity_running}
+      expanded={false}
+      profile={if @tab in [:bench, :timeline], do: @v.left.profile}
+    />
+
+    <nav
+      :if={@tab in [:bench, :timeline, :protocols]}
+      class="analysis-tabs"
+      aria-label="Estudo A/B"
+    >
+      <.link
+        patch={BackendAtlasWeb.LabNavigation.path(:bench)}
+        aria-current={if @tab == :bench, do: "page"}
+      >Roteiro</.link>
+      <.link
+        id="ab-live-tab"
+        patch={ProtocolPair.path(assigns[:protocol_pair] || ProtocolPair.default())}
+        aria-current={if @tab == :protocols, do: "page"}
+      >Protocolos ao vivo</.link>
+      <.link
+        patch={BackendAtlasWeb.LabNavigation.path(:timeline)}
+        aria-current={if @tab == :timeline, do: "page"}
+      >Linha do tempo</.link>
+    </nav>
+    <%= case @tab do %>
+      <% :protocols -> %>
+        <BackendAtlasWeb.LiveProtocols.panel
+          room={@capacity}
+          pair={@protocol_pair}
+          profiles={@profiles}
+        />
+      <% :bench -> %>
+        <section class="transport" aria-label="Controle do experimento">
+          <div class="transport-main">
+            <div class="scenario-config">
+              <form phx-change="scenario">
+                <label class="control-label" for="scenario-select">Cenário</label>
+                <span class="select-wrap">
+                  <select name="scenario" id="scenario-select">
+                    <option :for={s <- @scenarios} value={s.id} selected={s.id == @v.scenario}>
+                      {s.title}
+                    </option>
+                  </select>
+                  <.icon name={:chevron} size={17} />
+                </span>
+              </form>
+              <p>
+                {@v.description}
+                <button
+                  :if={@v.suggested_pair}
+                  id="suggest-pair"
+                  class="pair-suggestion"
+                  type="button"
+                  phx-click="suggest_pair"
+                  title="Recalcular o percurso com os serviços sugeridos"
+                ><.icon name={:fork} size={12} />Comparar {@v.suggested_pair}</button>
+              </p>
+            </div>
+            <div :if={@mode == "guided"} class="run-controls">
+              <BackendAtlasWeb.Studio.playback
+                id="play"
+                running={!is_nil(@timer)}
+                replay={@v.complete}
+                start_label={if @v.complete, do: "Rever roteiro", else: "Iniciar roteiro"}
+                pause_label="Pausar roteiro"
+                title="Reproduzir ou pausar (espaço)"
+                aria-keyshortcuts="Space"
+              />
+              <button
+                type="button"
+                class="btn"
+                id="next"
+                aria-label="Próximo passo"
+                title="Próximo passo (seta direita)"
+                aria-keyshortcuts="ArrowRight"
+                phx-click="next"
+                disabled={@v.complete and @v.position == @v.total}
+              >
+                <.icon name={:next} size={14} /><span class="next-long">Próximo passo</span><span
+                  class="next-short"
+                  aria-hidden="true"
+                >Próximo</span>
+              </button>
+              <form phx-change="speed">
+                <span class="select-wrap speed-wrap">
+                  <select id="speed" name="speed" aria-label="Velocidade da reprodução">
+                    <option
+                      :for={{value, label} <- [{"0.5", "0,5×"}, {"1", "1×"}, {"2", "2×"}]}
+                      value={value}
+                      selected={value == @speed}
+                    >
+                      {label}
+                    </option>
+                  </select>
+                  <.icon name={:chevron} size={13} />
+                </span>
+              </form>
+            </div>
+          </div>
+          <div :if={@mode == "manual"} class="manual-panel">
+            <form phx-submit="publish" class="publish-form">
+              <label for="payload">Publicação</label>
+              <div>
+                <input
+                  id="payload"
+                  name="payload"
+                  type="text"
+                  value="pedido.criado"
+                  maxlength="120"
+                  required
+                  autocomplete="off"
+                  aria-label="Nome do evento"
+                />
+                <button class="btn action-key" type="submit"><.icon name={:arrow} size={14} />Publicar</button>
+              </div>
+            </form>
+            <%= for {group, commands} <- @commands |> Enum.filter(fn {key, _} -> show_command?(key, @v) end) |> BackendAtlasWeb.Studio.command_groups() do %>
+              <div class="command-family" role="group" aria-label={group}>
+                <span>{group}</span>
+                <div>
+                  <button
+                    :for={{key, label} <- commands}
+                    type="button"
+                    class={[
+                      "command-btn",
+                      key in [:fail, :disconnect, :expire, :unbind] && "fault"
+                    ]}
+                    phx-click="manual"
+                    phx-value-command={key}
+                  >{label}</button>
+                </div>
+              </div>
+            <% end %>
+          </div>
+          <div class="transport-foot">
+            <div
+              :if={@mode == "guided"}
+              class="guide-progress"
+              aria-label={"Etapa #{@v.step} de #{length(@v.steps)}"}
+            >
+              <span class="step-index">{index_label(@v.step)}<small>/ {index_label(
+                length(@v.steps)
+              )}</small></span>
+              <div class={["step-bars", @timer && "playing"]} aria-hidden="true">
+                <i
+                  :for={{label, n} <- Enum.with_index(@v.steps, 1)}
+                  class={[n <= @v.step && "finished", n == @v.step + 1 && "upcoming"]}
+                  title={label}
+                ></i>
+              </div>
+            </div>
+            <div
+              id={"stage-caption-#{@v.position}"}
+              class={["stage-caption", @motion && "advanced"]}
+              aria-live="polite"
+            >
+              <%= cond do %>
+                <% @mode == "manual" -> %>
+                  <span>Última ação</span><strong>{@v.last || "Nenhuma"}</strong>
+                <% @v.next_label -> %>
+                  <span>A seguir</span><strong>{@v.next_label}</strong>
+                <% true -> %>
+                  <.icon name={:check} size={14} /><strong>Roteiro concluído</strong>
+              <% end %>
+            </div>
+            <div class="transport-edit">
+              <button
+                type="button"
+                class="tool-btn"
+                id="undo"
+                title="Desfazer a última ação"
+                aria-label="Desfazer a última ação"
+                disabled={@v.position == 0 or @v.position < @v.total}
+                phx-click="undo"
+              >
+                <.icon name={:undo} size={15} /><span>Desfazer</span>
+              </button>
+              <button
+                type="button"
+                class="tool-btn"
+                id="reset"
+                title="Reiniciar este cenário"
+                aria-label="Reiniciar este cenário"
+                disabled={@v.total == 0}
+                phx-click="reset"
+              >
+                <.icon name={:reset} size={15} /><span>Reiniciar</span>
+              </button>
+            </div>
+          </div>
+          <BackendAtlasWeb.Studio.history v={@v} />
+          <p :if={@v.notice} class="session-notice" role="status">{@v.notice}</p>
+        </section>
+
+        <OutcomeInspection.proof v={@v} metric={assigns[:difference_metric] || :result} />
+        <section class="comparison-section" aria-label="Percursos das mensagens">
+          <div class="bench-grid">
+            <.bench
+              lane={@v.left}
+              side={:left}
+              profiles={@profiles}
+              animate={@motion}
+              policy_control={@mode == "manual" or @v.scenario == :before_ack}
+            />
+            <.bench
+              lane={@v.right}
+              side={:right}
+              profiles={@profiles}
+              animate={@motion}
+              policy_control={@mode == "manual" or @v.scenario == :before_ack}
+            />
+          </div>
+        </section>
+        <section class="run-log" aria-labelledby="run-log-title">
+          <header class="section-head">
+            <h2 id="run-log-title">
+              {if @v.complete, do: "Leitura do resultado", else: "Última atividade"}
+            </h2>
+            <button
+              type="button"
+              class="inline-link"
+              phx-click="navigate"
+              phx-value-tab="timeline"
+            >Inspecionar histórico <.icon name={:right} size={14} /></button>
+          </header>
+          <div class="latest-grid">
+            <%= if @v.complete do %>
+              <.finding side={:left} lane={@v.left} result={@v.findings.left} />
+              <.finding side={:right} lane={@v.right} result={@v.findings.right} />
+            <% else %>
+              <.last_event side={:left} lane={@v.left} /><.last_event
+                side={:right}
+                lane={@v.right}
+              />
+            <% end %>
+          </div>
+        </section>
+      <% _ -> %>
+        <.notes playing={!is_nil(@timer)} tab={@tab} v={@v} focus_frame={assigns[:focus_frame]} />
+    <% end %>
+  </main>
+</div>

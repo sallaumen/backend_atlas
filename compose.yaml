@@ -1,0 +1,22 @@
+name: backend-atlas
+include:
+  - priv/ingestion/rabbitmq.compose.yaml
+  - priv/ingestion/kafka.compose.yaml
+services:
+  pipeline-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: atlas
+      POSTGRES_USER: atlas
+      POSTGRES_PASSWORD: ${ATLAS_DB_PASSWORD:-atlas-local}
+    ports:
+      - "127.0.0.1:55439:5432"
+    volumes:
+      - pipeline_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U atlas -d atlas"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+volumes:
+  pipeline_data:

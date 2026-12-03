@@ -1,0 +1,32 @@
+#atlas-connection-status {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  pointer-events: none;
+}
+#atlas-connection-notice:not([hidden]) {
+  color: #4a3215;
+  background: #fff0ce;
+  border-bottom: 1px solid #c79049;
+}
+#atlas-connection-notice[hidden] { display: none; }
+.connection-notice-inner {
+  display: flex;
+  align-items: baseline;
+  gap: .65rem;
+  max-width: var(--instrument-width);
+  margin: 0 auto;
+  padding: .6rem var(--studio-gutter);
+  font-size: .98rem;
+  line-height: 1.4;
+}
+.connection-notice-inner svg {
+  align-self: flex-start;
+  margin-top: .1rem;
+  color: #875019;
+}
+.connection-notice-inner strong { font-weight: 720; }
+@media (max-width: 540px) {
+  .connection-notice-inner { align-items: flex-start; padding: .6rem .9rem; }
+  .connection-notice-inner strong { display: block; }
+}

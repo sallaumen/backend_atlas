@@ -1,0 +1,105 @@
+/* Public overview, broker selection and standalone consumer workspace. */
+.public-main {
+  --paper: #fffefa;
+  --rule: #bfcdc3;
+  max-width: 1240px;
+  padding-block: clamp(28px, 4vw, 60px) 64px;
+}
+.public-main h1 { font-size: clamp(2.65rem, 5.7vw, 5rem); letter-spacing: -.065em; line-height: .99 }
+.public-main h2 { font-size: clamp(1.45rem, 2.1vw, 1.9rem); line-height: 1.12; letter-spacing: -.037em }
+.public-main p { line-height: 1.55 }
+.public-header { margin-bottom: clamp(20px, 3vw, 36px) }
+.public-header h1 { margin: 15px 0 9px }
+.public-header > p, .atlas-intro header > p { max-width: 58ch; color: var(--muted); font-size: 1.12rem }
+.public-back, .receipt-link, .atlas-directory a > span {
+  display: inline-flex; align-items: center; gap: 7px;
+  color: var(--teal); font-weight: 650; text-underline-offset: 4px;
+}
+.public-action, .public-secondary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px;
+  border: 1px solid #165846; border-radius: 6px; padding: 9px 15px;
+  font-weight: 650; font-size: .97rem; text-decoration: none;
+}
+.public-action { color: #fffdf4; background: #165846 }
+.public-action:hover:enabled, a.public-action:hover { background: #103e33 }
+.public-secondary { color: #23483d; border-color: #9daf9f; background: var(--paper) }
+.public-secondary:hover:enabled { background: #eaf1e7; border-color: #728b78 }
+.atlas-intro {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .92fr); align-items: center;
+  gap: clamp(30px, 6vw, 96px); padding-bottom: clamp(24px, 4vw, 50px);
+  border-bottom: 1px solid var(--rule);
+}
+.atlas-intro header > p { margin: 16px 0 22px; max-width: 45ch }
+.atlas-trace {
+  margin: 0; padding: clamp(22px, 3vw, 38px); border-radius: 14px; background: #193c34;
+  color: #f5faf0; box-shadow: inset 0 0 0 1px #14342c;
+}
+.atlas-trace figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-weight: 630; font-size: 1.18rem }
+.atlas-trace figcaption span { color: #cbded3; font: .77rem/1.4 var(--mono) }
+.atlas-trace ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; margin: 28px 0 15px; padding: 0 }
+.atlas-trace li { display: grid; align-content: start; gap: 2px }
+.atlas-trace li + li { padding-left: 14px; border-left: 1px solid #486456 }
+.atlas-trace li strong { font: 600 clamp(2rem, 3.8vw, 3.4rem)/1 var(--mono); letter-spacing: -.08em }
+.atlas-trace li span { font-size: .88rem }
+.trace-applied { color: #c3efa7 } .trace-duplicate { color: #f6d595 } .trace-invalid { color: #f6bdab }
+.trace-strip { height: 7px; border-radius: 2px; background: linear-gradient(to right, #c3efa7 0 80%, #f6d595 80% 90%, #f6bdab 90% 100%) }
+.atlas-trace > p { display: flex; align-items: center; gap: 8px; margin-top: 18px; color: #d2e4d5; font-size: .85rem }
+.public-section { margin-top: clamp(26px, 3vw, 40px) }
+.public-section-heading { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 16px }
+.public-section-heading > span, .section-language { color: var(--muted); font: .85rem/1.4 var(--sans); letter-spacing: normal }
+.atlas-directory { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px }
+.study-directory { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)) }
+.atlas-directory a {
+  display: grid; align-content: start; grid-template-rows: auto auto 1fr auto; min-width: 0;
+  padding: clamp(18px, 2.3vw, 30px); border-radius: 9px; border: 1px solid var(--rule);
+  background: var(--paper); text-decoration: none;
+}
+.atlas-directory a:hover { border-color: #67907d; background: #f9fcf4 }
+.atlas-directory a > svg { color: var(--teal); margin-bottom: 16px }
+.atlas-directory h3 { font-size: 1.45rem; line-height: 1.2; letter-spacing: -.04em }
+.atlas-directory p { margin: 6px 0 18px; color: var(--muted); max-width: 52ch }
+.atlas-directory a > span { font-size: .94rem }
+.atlas-manual { display: flex; align-items: center; justify-content: space-between; gap: 12px 26px; margin-top: 24px; border-top: 1px solid var(--rule); padding-top: 24px }
+.atlas-manual h2 { font-size: 1.25rem }
+.atlas-manual p { margin-top: 4px; color: var(--muted) }
+.pipeline-main .public-header h1 { font-size: clamp(2.5rem, 4.7vw, 4rem) }
+.pipeline-nav { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 13px }
+.pipeline-nav a { display: inline-flex; align-items: center; min-height: 36px; color: #215b45; text-underline-offset: 4px }
+.pipeline-notice, .pipeline-empty { padding: 12px 14px; margin: 8px 0 14px; border-inline-start: 3px solid #a5752e; background: #f7efd9 }
+.public-main code { font: .87em/1.4 var(--mono); overflow-wrap: anywhere }
+.pipeline-run { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 16px }
+.pipeline-publish, .pipeline-receipt { min-width: 0; padding: clamp(19px, 2vw, 28px); border: 1px solid var(--rule); border-radius: 10px }
+.pipeline-publish { background: var(--paper) }
+.pipeline-publish h2 { display: flex; align-items: center; gap: 10px }
+.pipeline-publish h2 svg { color: var(--teal) }
+.pipeline-publish > p { margin-top: 10px; color: var(--muted); max-width: 65ch }
+.pipeline-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 18px }
+.pipeline-publish .publish-status { font-size: .9rem }
+.pipeline-receipt { background: #1c4138; color: #f5faef; border-color: #1c4138 }
+.pipeline-receipt header span, .pipeline-receipt .br-reading span { color: #d4e6d8 }
+.pipeline-receipt header code { color: #f5ffef }
+.pipeline-receipt .br-reading { gap: clamp(25px, 4vw, 60px); margin-block: 14px; padding-block: 12px; border-color: #527163 }
+.pipeline-receipt .br-reading strong { color: #d1efa9; font: 590 2.35rem/1.05 var(--mono) }
+.pipeline-receipt .receipt-link { color: #e3f4d7; font-size: .93rem }
+.pipeline-section { border-top: 1px solid var(--rule); padding-top: 20px; scroll-margin-top: 16px }
+.pipeline-section > p, .pipeline-section details p { color: var(--muted); margin: 6px 0 14px; max-width: 78ch }
+.pipeline-section details { border-top: 1px solid var(--rule) }
+.pipeline-section summary { padding: 11px 0; min-height: 44px; font-weight: 620 }
+.pipeline-section .bw-scroll { border-radius: 7px; border: 1px solid var(--rule); background: var(--paper) }
+.pipeline-section .bw-table { font-size: .93rem }
+.pipeline-section .bw-table th { background: #e9efe5; color: #2e4c3d; font-weight: 650 }
+.pipeline-section .bw-table tr:last-child td { border-bottom: 0 }
+.pipeline-section .pipeline-empty { border-color: #90a697; background: #e9eee7 }
+.section-language { margin-inline-start: 6px; font-family: var(--mono) }
+.bw-errors { margin: 0; padding: 0; list-style: none }
+.bw-errors li { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 15px; padding: 8px 0; border-bottom: 1px solid var(--rule); overflow-wrap: anywhere }
+.bw-errors li strong { color: #8f4131 } .bw-errors li code { color: var(--muted) }
+.pipeline-sources pre { max-height: 32rem; margin: 0 0 12px; padding: 18px; overflow: auto; border-radius: 8px; background: #19382f; color: #eef6e8; font: .88rem/1.6 var(--mono) }
+.pipeline-sources pre code { font: inherit }
+@media (max-width: 760px) {
+  .atlas-intro, .atlas-directory, .pipeline-run { grid-template-columns: minmax(0, 1fr) }
+  .atlas-intro { gap: 24px }
+  .atlas-trace ol { margin-block: 20px 12px }
+  .atlas-directory a > svg { margin-bottom: 10px }
+  .atlas-manual { align-items: start; flex-direction: column }
+}

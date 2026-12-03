@@ -1,0 +1,121 @@
+.mongo-lab {
+  --mongo-ink:#193b30;
+  --mongo-green:#22614c;
+  --mongo-muted:#475b4f;
+  --mongo-line:#c5d2c6;
+  --mongo-paper:#fffefa;
+  min-width:0;
+  margin-block:18px 10px;
+  border:1px solid var(--mongo-line);
+  border-top:2px solid var(--mongo-ink);
+  color:var(--mongo-ink);
+  background:var(--mongo-paper);
+  font-family:var(--sans);
+}
+.mongo-lab-head,.mongo-oplog { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px 24px; padding:13px 17px; }
+.mongo-lab-head h2 { margin:2px 0; font:600 clamp(25px,2.35vw,33px)/1.14 var(--serif); letter-spacing:-.035em; }
+.mongo-service-name { color:var(--mongo-green); font:650 .86rem/1.4 var(--sans); }
+.mongo-lab-head p { margin:3px 0 0; font:450 14px/1.45 var(--sans); color:var(--mongo-muted); }
+.mongo-window,.mongo-window > div { display:inline-flex; align-items:center; gap:5px; }
+.mongo-window { gap:8px; }
+.mongo-window > span { font:580 13px/1.3 var(--sans); color:var(--mongo-muted); }
+.mongo-window > div { padding:2px; gap:1px; background:#ecf0e8; border:1px solid var(--mongo-line); border-radius:5px; }
+.mongo-window button,.mongo-commands button { border:1px solid transparent; border-radius:3px; background:transparent; color:var(--mongo-ink); font:620 13px/1.25 var(--sans); cursor:pointer; }
+.mongo-window button { min-width:40px; min-height:31px; padding:3px 8px; font-variant-numeric:tabular-nums; }
+.mongo-window button[aria-pressed=true] { background:#fffefa; color:#1c5744; border-color:#9aac9b; box-shadow:0 1px 2px #253d2412; }
+.mongo-oplog { padding-block:9px; background:#edf2e9; border-block:1px solid var(--mongo-line); }
+.mongo-oplog-name { display:flex; align-items:baseline; flex-wrap:wrap; gap:3px 12px; }
+.mongo-oplog-name b { color:var(--mongo-muted); font:590 13px/1.3 var(--sans); }
+.mongo-oplog-name strong { font:620 16px/1.4 var(--mono); color:var(--mongo-ink); }
+.mongo-retention { display:flex; align-items:center; flex-wrap:wrap; gap:3px 8px; color:var(--mongo-muted); font:500 12px/1.4 var(--sans); font-variant-numeric:tabular-nums; }
+.mongo-fill { width:64px; height:6px; border-radius:2px; background:#cfddcd; overflow:hidden; }
+.mongo-fill i { display:block; height:100%; background:#4f8268; transition:width .3s ease-out; }
+.mongo-observer { display:grid; grid-template-columns:minmax(120px,.9fr) minmax(155px,1.25fr) minmax(116px,.7fr) minmax(210px,1.3fr); align-items:center; gap:6px clamp(12px,2vw,30px); padding:13px 17px; }
+.mongo-observer + .mongo-observer { border-top:1px solid var(--mongo-line); }
+.mongo-observer-name h3 { margin:0; color:var(--mongo-ink); font:650 17px/1.3 var(--sans); letter-spacing:-.02em; }
+.mongo-status { display:inline-flex; align-items:center; gap:5px; color:var(--mongo-muted); font:500 12px/1.35 var(--sans); }
+.mongo-status i { width:7px; height:7px; border:1px solid #326649; border-radius:50%; background:#548269; }
+.mongo-observer[data-status=lost] .mongo-status { color:#8b3d28; }
+.mongo-observer[data-status=lost] .mongo-status i { background:#8b3d28; border-color:#8b3d28; border-radius:1px; }
+.mongo-observer[data-status=offline] .mongo-status i { background:transparent; border-color:#80603c; }
+.mongo-position { min-width:0; }
+.mongo-position-name { display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
+.mongo-position-name span,.mongo-result dt { color:var(--mongo-muted); font:520 12px/1.35 var(--sans); }
+.mongo-position-name strong { color:var(--mongo-green); font:600 14px/1.3 var(--mono); }
+.mongo-track { position:relative; height:3px; background:#d7e3d6; margin:7px 0 4px; border-radius:3px; }
+.mongo-track::before,.mongo-track::after { content:""; position:absolute; top:-2px; width:1px; height:7px; background:#90a697; }
+.mongo-track::before { left:0; }.mongo-track::after { right:0; }
+.mongo-track i { position:absolute; left:clamp(4px,var(--mongo-position),calc(100% - 4px)); top:50%; width:8px; height:8px; border:1px solid #395e4b; border-radius:1px; background:#57836a; transform:translate(-50%,-50%); transition:left .28s ease-out; }
+.mongo-track i[data-expired=true] { border:2px solid #934932; background:#f7ebe2; transform:translate(-50%,-50%) rotate(45deg); }
+.mongo-position small { color:var(--mongo-muted); font:500 12px/1.35 var(--sans); }
+.mongo-result { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0; }
+.mongo-result dd { margin:2px 0 0; font:640 19px/1.15 var(--sans); font-variant-numeric:tabular-nums; }
+.mongo-result [data-present=true] { color:#88492d; }
+.mongo-commands { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:4px 8px; }
+.mongo-commands button { min-height:34px; padding:5px 7px; }
+.mongo-commands .mongo-action { border-color:#a4b8a8; background:#f8faf4; }
+.mongo-commands .mongo-fault { color:#734d22; text-decoration:underline; text-underline-offset:3px; }
+.mongo-commands .mongo-fault[aria-pressed=true] { background:#f7ebcd; }
+.mongo-commands button:hover:enabled,.mongo-window button:hover { background:#eaf1e5; }
+.mongo-commands button:disabled { color:#646d62; cursor:default; text-decoration:none; }
+.mongo-finding,.mongo-skipped { margin:0; grid-column:2/-1; padding-left:9px; border-left:2px solid #af8150; color:#654724; font:450 13px/1.5 var(--sans); }
+.mongo-skipped { border-color:var(--mongo-line); color:var(--mongo-muted); }
+.mongo-method { border-top:1px solid var(--mongo-line); padding:8px 17px; color:var(--mongo-muted); }
+.mongo-method summary { width:fit-content; cursor:pointer; font:580 13px/1.5 var(--sans); color:var(--mongo-green); }
+.mongo-method p { margin:6px 0 0; max-width:82ch; font:430 14px/1.5 var(--sans); }
+.mongo-method a { display:inline-block; margin:7px 15px 0 0; color:var(--mongo-green); font:580 13px/1.4 var(--sans); text-underline-offset:3px; }
+.mongo-lab :is(button,a,summary):focus-visible { outline:2px solid #325e94; outline-offset:2px; }
+@media(max-width:950px){
+  .mongo-observer { grid-template-columns:minmax(122px,.95fr) minmax(160px,1.35fr) minmax(115px,.9fr); gap:7px 15px; }
+  .mongo-commands { grid-column:2/-1; justify-content:flex-start; }
+}
+@media(max-width:590px){
+  .mongo-lab-head,.mongo-oplog,.mongo-observer { padding-inline:12px; }
+  .mongo-lab-head { gap:10px; }
+  .mongo-oplog { align-items:start; flex-direction:column; gap:2px; }
+  .mongo-observer { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:start; }
+  .mongo-observer-name { grid-column:1; }
+  .mongo-position { grid-row:2; grid-column:1/-1; }
+  .mongo-result { grid-column:2; grid-row:1; }
+  .mongo-commands,.mongo-finding,.mongo-skipped { grid-column:1/-1; }
+  .mongo-commands button,.mongo-window button { min-height:44px; }
+  .mongo-method { padding-inline:12px; }
+}
+@media(pointer:coarse){ .mongo-lab button,.mongo-method summary { min-height:44px; } }
+@media(prefers-reduced-motion:reduce){ .mongo-fill i,.mongo-track i { transition:none; } }
+.mongo-handler button { display:inline-flex; align-items:center; gap:5px; padding:3px 0; min-height:28px; border:0; background:transparent; color:var(--mongo-muted); font:550 12px/1.35 var(--sans); text-align:left; cursor:pointer; }
+.mongo-handler button i { position:relative; flex:none; width:23px; height:13px; border-radius:9px; background:#d7ded4; border:1px solid #8c9b8e; }
+.mongo-handler button i::before { content:""; position:absolute; top:1px; left:1px; width:9px; height:9px; background:#fffefa; border:1px solid #859784; border-radius:50%; transition:transform .13s ease-out; }
+.mongo-handler button[aria-checked=true] { color:var(--mongo-green); }
+.mongo-handler button[aria-checked=true] i { background:#2f6d54; border-color:#2f6d54; }
+.mongo-handler button[aria-checked=true] i::before { transform:translateX(9px); border-color:transparent; }
+.mongo-handler button:hover { text-decoration:underline; text-underline-offset:3px; }
+.mongo-saved { grid-column:2/-1; margin:0; padding-left:9px; border-left:2px solid #68917c; color:#355f48; font:500 13px/1.5 var(--sans); }
+@media(max-width:590px){ .mongo-handler button { min-height:40px; } .mongo-saved { grid-column:1/-1; } }
+@media(pointer:coarse){ .mongo-handler button { min-height:44px; } }
+@media(prefers-reduced-motion:reduce){ .mongo-handler button i::before { transition:none; } }
+
+.mongo-collection { padding:10px 17px; border-block:1px solid var(--mongo-line); }
+.mongo-namespace { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:5px 14px; }
+.mongo-namespace > div { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; }
+.mongo-namespace span,.mongo-namespace small,.mongo-generation-steps small,.mongo-observer-name h3 small { color:var(--mongo-muted); font:530 12px/1.4 var(--sans); }
+.mongo-namespace strong { color:var(--mongo-ink); font:620 15px/1.35 var(--mono); }
+.mongo-namespace button,.mongo-commands .mongo-test-resume { padding:5px 8px; color:#754d26; border:1px solid #c5b494; border-radius:4px; background:#fcfaf1; }
+.mongo-generation-steps { list-style:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:0; margin:8px 0 1px; }
+.mongo-generation-steps li { min-width:0; border-top:2px solid #9d795b; padding-top:3px; }
+.mongo-generation-steps li:last-child { border-color:#608772; }
+.mongo-generation-steps small,.mongo-generation-steps b { display:block; }
+.mongo-generation-steps b { color:var(--mongo-ink); font:600 13px/1.4 var(--sans); }
+.mongo-rotation-note { color:var(--mongo-muted); font:500 13px/1.45 var(--sans); margin:5px 0; }
+.mongo-observer[data-status=invalidated] .mongo-status { color:#79502e; }
+.mongo-observer[data-status=invalidated] .mongo-status i { border-radius:1px; border-color:#925a33; background:#ab754a; }
+@media(max-width:590px){ .mongo-collection { padding-inline:12px; }.mongo-generation-steps { gap:5px; } }
+@media(min-width:920px) and (min-height:600px){ #mongo-collection,.mongo-observer,.mongo-lab :is(button,summary,a) { scroll-margin-block-start:98px; } }
+
+.mongo-ddl-marker { display:inline-flex; align-items:center; gap:4px; color:#674d32; font:520 12px/1.4 var(--sans); }
+.mongo-ddl-marker i,.mongo-track i[data-kind=invalidate][data-expired=false] { background:#a67343; border:1px solid #8b5d33; }
+.mongo-ddl-marker i { flex:none; width:7px; height:7px; transform:rotate(45deg); }
+.mongo-ddl-marker[data-retained=false] i { background:transparent; border-style:dashed; }
+.mongo-ddl-marker b { font:600 12px/1.4 var(--mono); }
+.mongo-observer[data-status=invalidated] .mongo-action { background:#1f5a43; color:#fff; border-color:#1f5a43; }
+.mongo-observer[data-status=invalidated] .mongo-action:hover:enabled { background:#164231; border-color:#164231; }

@@ -1,0 +1,36 @@
+import {expect,test} from "playwright/test";
+
+test("duas janelas de oito segundos mostram o ganho medido do segundo broker", async({page})=>{
+  await page.goto("/labs/mensageria/capacidade?servico=kafka&ensaio=banda#cap-kafka-budget");
+  const lab=page.locator(".phx-connected #meter-kafka");
+  await expect(page.locator("#cap-fetch-kib")).toHaveValue("4");
+  const source=page.locator("#cap-play");
+  await source.click();
+  await lab.getByRole("button",{name:"Iniciar medição"}).click();
+  await expect(lab).toContainText("Pausada com a fonte");
+  await source.click();
+  await expect(lab.locator('[data-meter-run="0"][data-meter-column="1"]')).toHaveText("4",{timeout:16000});
+  await page.locator("#cap-brokers").selectOption("2");
+  await lab.getByRole("button",{name:"Medir novamente"}).click();
+  await page.goto("/labs/mensageria/comparar?tab=guide");
+  await page.locator(".phx-connected #cap-play").waitFor();
+  await page.goto("/labs/mensageria/capacidade?servico=kafka");
+  await expect(lab.locator('[data-meter-run="1"][data-meter-column="1"]')).toHaveText("8",{timeout:16000});
+  await expect(lab.locator(".meter-change")).toContainText("+4");
+  await expect(lab.locator(".meter-frame-row li")).toHaveCount(16);
+  const willDownload=page.waitForEvent("download");
+  await lab.locator("#meter-csv-kafka").click();
+  const file=await willDownload;
+  expect(file.suggestedFilename()).toMatch(/^backend-atlas-kafka-t[0-9]+[.]csv$/);
+  const stream=await file.createReadStream();
+  const chunks=[];
+  for await (const chunk of stream) chunks.push(chunk);
+  const rows=Buffer.concat(chunks).toString("utf8").trim().split(/\r?\n/);
+  expect(rows).toHaveLength(17);
+  expect(rows[0]).toContain("IDs aceitos;IDs lidos;IDs recusados");
+  expect(rows.slice(1,9).map(line=>Number(line.split(";")[5]))).toEqual(Array(8).fill(4));
+  expect(rows.slice(9).map(line=>Number(line.split(";")[5]))).toEqual(Array(8).fill(8));
+  await lab.locator("details > summary").click();
+  await expect(lab.locator(".meter-method").first()).toContainText("1 broker");
+  await expect(lab.locator(".meter-method").last()).toContainText("2 brokers");
+});

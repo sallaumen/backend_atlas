@@ -1,0 +1,138 @@
+<div class="studio dist">
+  <a href="#dist-workspace" class="skip-link">Ir para o conteúdo</a>
+  <BackendAtlasWeb.Studio.bar tab={:distribution} />
+  <main id="dist-workspace" class="studio-main" tabindex="-1">
+    <header class="studio-heading">
+      <div>
+        <h1>Distribuição de mensagens</h1><p>
+          Compare quem recebe uma cópia e quem divide o trabalho entre dois consumidores.
+        </p>
+      </div>
+    </header>
+    <BackendAtlasWeb.CapacityPanel.panel
+      view={@capacity}
+      running={@capacity_running}
+      expanded={false}
+      profile={@state.profile}
+    />
+
+    <div class="dist-station">
+      <DistributionControls.controls
+        state={@state}
+        profiles={@profiles}
+        can_share={@can_share}
+        scope={@scope}
+        running={@capacity_running}
+        key_input={@key_input}
+        key_error={@key_error}
+      />
+
+      <section class="dist-scope" aria-label="Mapa de distribuição">
+        <header class="dist-figure-head">
+          <div>
+            <h2>
+              {if @scope == :source, do: "Roteamento previsto", else: "Distribuição da amostra"}
+            </h2>
+            <p>
+              {cond do
+                @state.profile == :rabbitmq and @state.mode == :shared ->
+                  "Dois bindings para uma fila. Os consumidores alternam as mensagens roteadas."
+
+                @state.profile == :rabbitmq ->
+                  "Cada fila recebe uma cópia quando seu binding combina com a publicação."
+
+                @state.mode == :independent ->
+                  "Cada destino tem uma leitura independente."
+
+                true ->
+                  "Cada ID é atribuído a um único destino."
+              end}
+            </p>
+          </div>
+          <div :if={@scope == :sample} class="dist-sample-note" id="dist-sample-note">
+            <strong>Ensaio manual</strong>
+            <span>IDs e offsets locais.</span>
+          </div>
+          <.link
+            :if={@scope == :source}
+            navigate={BackendAtlasWeb.LabNavigation.path(:capacity) <> "?servico=#{@state.profile}"}
+            class="dist-capacity-link"
+          >
+            Medir consumo e atraso <.icon name={:arrow} size={15} />
+          </.link>
+        </header>
+        <DistributionKafka.map
+          :if={@state.profile == :kafka}
+          state={@state}
+          partitions={@partitions}
+          tracked={
+            @scope == :source && assigns[:pinned] && assigns.pinned[@state.partition_count]
+          }
+          lanes={@lanes}
+          source={@scope == :source}
+          first_new={@first_new}
+        />
+        <.live_component
+          :if={@state.profile == :rabbitmq}
+          module={BackendAtlasWeb.DistributionRabbit}
+          id="dist-rabbit-routing"
+          run_id={@capacity.run_id}
+          scope={@scope}
+          mode={@state.mode}
+          published={@state.published}
+        />
+        <DistributionRoutes.map
+          :if={@state.profile not in [:kafka, :rabbitmq]}
+          state={@state}
+          lanes={@lanes}
+          source={@scope == :source}
+          first_new={@first_new}
+          topology={@topology}
+        />
+        <footer :if={@state.profile != :rabbitmq} class="dist-reading">
+          <.icon name={:fork} size={16} /><p>{elem(@topology, 2)}</p>
+        </footer>
+      </section>
+    </div>
+    <BackendAtlasWeb.DistributionProbe.probe
+      :if={@state.profile == :kafka and @scope == :source}
+      pinned={assigns[:pinned] && assigns.pinned[@state.partition_count]}
+      error={assigns[:pin_error]}
+      published={@state.published}
+      partitions={@partitions}
+    />
+    <DistributionKafka.ledger
+      :if={@state.profile == :kafka}
+      records={@records}
+      source={@scope == :source}
+      partitions={@partitions}
+    />
+    <section class="dist-note">
+      <div>
+        <h2>Condições do experimento</h2><p>
+          {@profile.category}. Os dois consumidores estão conectados. {if @state.profile == :kafka,
+            do:
+              "Na distribuição contínua cada ID recebe uma chave do ciclo conta-40, conta-44, conta-46 e conta-40. A partição é o CRC32 da chave módulo o número de partições. Alterar o tamanho reinterpreta os mesmos IDs em outro tópico, independentemente da rota da mesa de vazão.",
+            else:
+              "Neste percurso ambos concluem o trabalho. Trocar a topologia redistribui os mesmos IDs."}
+        </p>
+      </div>
+      <div class="dist-sources">
+        <a
+          :if={@state.profile == :kafka}
+          href="https://kafka.apache.org/43/configuration/producer-configs/#producerconfigs_partitioner.class"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Chaves e partições <.icon name={:external} size={13} /></a>
+        <a
+          :if={@state.profile == :rabbitmq}
+          href="https://www.rabbitmq.com/docs/confirms"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Retornos e confirmações <.icon name={:external} size={13} /></a>
+        <a href={elem(@source, 1)} target="_blank" rel="noopener noreferrer">{elem(@source, 0)}
+        <.icon name={:external} size={13} /></a>
+      </div>
+    </section>
+  </main>
+</div>

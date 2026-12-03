@@ -1,0 +1,168 @@
+<div class="studio">
+  <a href="#workspace" class="skip-link">Skip to the lab</a>
+  <Studio.bar tab={:brokers} />
+  <main id="workspace" class="studio-main public-main pipeline-main" tabindex="-1">
+    <header class="public-header">
+      <a class="public-back" href="/labs/mensageria/brokers/broadway">← Broadway integrations</a>
+      <h1>{@study.title} consumer</h1>
+      <p>{@study.description}</p>
+      <nav class="pipeline-nav" aria-label="Lab sections">
+        <a href="#receipts">Batch receipts</a>
+        <a href="#quarantine">Quarantine</a>
+        <a href="#codigo">Source code</a>
+      </nav>
+    </header>
+
+    <aside :if={!@enabled} class="pipeline-notice">
+      <strong>Consumer is disabled.</strong>
+      Start the broker with <code>bin/brokers up {@study.slug}</code>, then run <code>bin/brokers workers {@study.slug}</code>.
+    </aside>
+    <p :if={@db_error} class="pipeline-notice" role="status">
+      PostgreSQL is unavailable. Showing the last successful reading.
+    </p>
+
+    <div class="pipeline-run">
+      <section class="pipeline-publish" aria-labelledby="publish-title">
+        <h2 id="publish-title"><.icon name={:producer} size={22} /> Publish a fixture</h2>
+        <p>
+          Send eight reservations, one duplicate and one invalid event. Replay the same IDs to check idempotency, or repair the invalid event with one unit.
+        </p>
+        <div class="pipeline-actions">
+          <button
+            class="public-action"
+            id="bw-publish"
+            phx-click="publish"
+            phx-value-mode="new"
+            disabled={@busy or !@can_publish}
+          >
+            <.icon name={:play} size={15} /> Publish 10 deliveries
+          </button>
+          <button
+            class="public-secondary"
+            id="bw-repeat"
+            phx-click="publish"
+            phx-value-mode="repeat"
+            disabled={@busy or !@can_publish or !@has_run}
+          >
+            Replay IDs
+          </button>
+          <button
+            class="public-secondary"
+            id="bw-repair"
+            phx-click="publish"
+            phx-value-mode="repair"
+            disabled={@busy or !@can_publish or !@has_run}
+          >
+            Repair &amp; resend
+          </button>
+        </div>
+        <p class="publish-status" role="status">
+          {cond do
+            !@enabled -> "Start the consumer to publish."
+            !@can_publish -> "Connecting to the lab…"
+            @busy -> "Publishing…"
+            @published -> @published
+            @has_run -> "Viewing a saved run."
+            true -> "Ready for a new run."
+          end}
+        </p>
+      </section>
+      <article class="br-card pipeline-receipt" aria-labelledby="effects-title">
+        <header>
+          <h2 id="effects-title">Committed effects</h2>
+          <span>Run <code>{@run}</code></span>
+        </header>
+        <% {count, units} = @data.effects || {"—", "—"} %>
+        <div class="br-reading" id="bw-effect">
+          <div><strong>{count}</strong><span>reservations</span></div>
+          <div><strong>{units}</strong><span>reserved units</span></div>
+        </div>
+        <a class="receipt-link" href={@study.console_url} target="_blank" rel="noopener">
+          {@study.console_label} <.icon name={:external} size={15} />
+        </a>
+      </article>
+    </div>
+
+    <section id="receipts" class="public-section pipeline-section">
+      <h2>Batch receipts</h2>
+      <p>
+        Latest commits for this service across runs. A batch closes at five messages or after 750 ms.
+      </p>
+      <div
+        :if={@data.batches != []}
+        class="bw-scroll"
+        role="region"
+        aria-label="Scrollable batch receipts"
+        tabindex="0"
+      >
+        <table class="bw-table">
+          <thead>
+            <tr>
+              <th scope="col">Batch</th>
+              <th :if={@study.position_label} scope="col">{@study.position_label}</th>
+              <th scope="col">Trigger</th><th scope="col">Deliveries</th><th scope="col">
+                Applied
+              </th>
+              <th scope="col">Duplicates</th><th scope="col">Rejected</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr :for={[id, trigger, metadata, n, applied, duplicates, rejected] <- @data.batches}>
+              <td>{id}</td><td :if={@study.position_label}>
+                {metadata[@study.position_key] || "—"}
+              </td>
+              <td>{trigger}</td><td>{n}</td><td>{applied}</td><td>{duplicates}</td><td>
+                {rejected}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p :if={@data.batches == []} class="pipeline-empty">No batch receipts to display.</p>
+    </section>
+
+    <section id="quarantine" class="public-section pipeline-section">
+      <h2>Quarantine</h2>
+      <p>
+        Latest rejections for this service. Each record retains the reason, source, digest and up to 16 KiB of the payload. Logs contain identifiers only.
+      </p>
+      <ul class="bw-errors">
+        <li :for={[reason, key] <- @data.errors}><strong>{reason}</strong><code>{key}</code></li>
+      </ul>
+      <p :if={@data.errors == []} class="pipeline-empty">No rejected messages to display.</p>
+    </section>
+
+    <section class="public-section pipeline-section" lang="pt-BR">
+      <h2>Notas de estudo <span class="section-language">PT-BR</span></h2>
+      <details>
+        <summary>Quando a entrega pode ser confirmada?</summary>
+        <p>{@study.hint}</p>
+      </details>
+      <details>
+        <summary>
+          O banco gravou e o consumidor caiu antes da confirmação. O que acontece?
+        </summary>
+        <p>{@study.crash}</p>
+      </details>
+      <details>
+        <summary>Como distinguir banco lento de mensagem inválida?</summary>
+        <p>
+          Um lock no PostgreSQL segura o lote e gera <code>ingestion.storage_retry</code>
+          com a tentativa e a espera. Uma quantidade inválida gera <code>invalid_units</code>
+          na quarentena.
+        </p>
+      </details>
+    </section>
+
+    <section id="codigo" class="public-section pipeline-section pipeline-sources">
+      <h2>Source code</h2>
+      <p>
+        Trace a delivery through the running implementation, from the producer configuration to the decision after the database commit.
+      </p>
+      <details :for={{{label, code}, index} <- Enum.with_index(@sources)} open={index == 0}>
+        <summary>{label}</summary>
+        <pre tabindex="0" aria-label={label}><code>{code}</code></pre>
+      </details>
+    </section>
+  </main>
+</div>

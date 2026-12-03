@@ -1,0 +1,93 @@
+/* The playback key is shared by the source and by the guided scenario. */
+.transport-key {
+  --key-face: #146155;
+  --key-ink: #fffdf3;
+  --key-hover: #104e44;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: none; gap: 9px; min-width: 154px; min-height: 48px;
+  padding: 8px 18px; border: 1px solid transparent; border-radius: 5px;
+  color: var(--key-ink); background: var(--key-face);
+  font: 700 16px/1.2 var(--sans); letter-spacing: -.012em; white-space: nowrap;
+}
+.transport-key[aria-pressed=true] {
+  --key-face: #f5b65f; --key-ink: #332516; --key-hover: #ffc67b;
+  border-color: #bd8540;
+}
+/* The scenario can stop while the traffic source is still running. */
+.run-controls .transport-key {
+  --key-face: #e4eee7; --key-ink: #174e42; --key-hover: #d6e8dc;
+  border-color: #87a997;
+}
+.run-controls .transport-key[aria-pressed=true] {
+  --key-face: #edf2ee; --key-ink: #24483d; --key-hover: #dce9df;
+  border-color: #91a99d;
+}
+.transport-key:hover { background: var(--key-hover) }
+.transport-key-glyph { display: inline-grid; flex: none; place-items: center; width: 21px; height: 22px }
+.transport-key-glyph svg { width: 19px; height: 19px }
+.btn.action-key { min-height: 44px; padding-inline: 16px; border: 1px solid #164f42; border-radius: 5px; background: #215548; color: #fffef5; font: 650 15px/1.2 var(--sans) }
+.btn.action-key:enabled:hover { background: #153f35 }
+@media (prefers-reduced-motion:no-preference) {
+  .transport-key { transition: transform 75ms cubic-bezier(.19,.85,.31,1), background-color 110ms linear }
+  .transport-key:active { transform: translateY(1px) }
+}
+
+/* A compact version of the same source appears in all the other rooms. */
+.cap-strip {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px clamp(16px, 1.8vw, 28px);
+  padding: 10px 16px; min-width: 0; background: #fffefa; color: var(--ink);
+  border: 1px solid #c3cec7; border-inline-start: 3px solid #537b6d; border-radius: 5px;
+}
+.traffic-source { display: grid; align-content: center; gap: 2px }
+.cap-return { display: inline-flex; align-items: center; gap: 5px; width: fit-content; text-decoration: none; color: #1b5045; font: 680 15px/1.25 var(--sans) }
+.cap-return:hover { text-decoration: underline; text-underline-offset: 3px }
+.traffic-clock { display: inline-flex; align-items: center; gap: 5px; padding-left: 1px; color: #50645c; font: 450 12px/1.25 var(--mono); font-variant-numeric: tabular-nums }
+.traffic-clock b { font-weight: 600 }
+.cap-strip .cap-transport-compact { display: flex; align-items: center; gap: 18px; flex-wrap: nowrap; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none }
+.cap-strip .transport-key { min-height: 44px; min-width: 151px; padding-inline: 13px; font-size: 15px }
+.cap-strip .cap-rate { min-width: 95px; width: clamp(120px,12vw,174px); max-width: none; margin: 0 }
+.cap-strip .cap-rate > div { display: flex; align-items: baseline; justify-content: space-between; gap: 4px }
+.cap-strip .cap-rate label { font: 630 14px/1.2 var(--sans); color: var(--ink) }
+.cap-strip .cap-rate label small { font: 450 12px/1 var(--sans); color: var(--muted) }
+.cap-strip .cap-rate output { color: var(--production); font: 700 16px/1 var(--sans); font-variant-numeric: tabular-nums }
+.cap-strip .cap-rate input { display: block; width: 100%; height: 20px; margin: 0; padding: 0; appearance: none; background: transparent; cursor: ew-resize; accent-color: var(--production) }
+.cap-strip .cap-rate input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right,var(--production) 0 var(--cap-fill),#cad5d9 var(--cap-fill) 100%) }
+.cap-strip .cap-rate input::-moz-range-track { height: 4px; border-radius: 2px; background: #cad5d9 }
+.cap-strip .cap-rate input::-moz-range-progress { height: 4px; background: var(--production) }
+.cap-strip .cap-rate input::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; border: 2px solid var(--white); border-radius: 50%; background: var(--production); box-shadow: 0 0 0 1px var(--production); margin-top: -5px }
+.cap-strip .cap-rate input::-moz-range-thumb { width: 10px; height: 10px; border: 2px solid var(--white); border-radius: 50%; background: var(--production); box-shadow: 0 0 0 1px var(--production) }
+.cap-strip .cap-ruler { font: 450 10px/1 var(--mono); color: var(--faint); padding-inline: 1px; pointer-events: none }
+.traffic-readings { display: flex; flex-wrap: wrap; align-items: center; gap: 6px clamp(15px, 1.8vw, 28px); padding-inline-start: clamp(16px, 1.8vw, 28px); border-inline-start: 1px solid var(--line); font-variant-numeric: tabular-nums }
+.traffic-readings div { display: grid; gap: 1px; align-content: start }
+.traffic-readings dt { color: var(--muted); font: 500 13px/1.2 var(--sans) }
+.traffic-readings dd { color: var(--ink); font: 680 21px/1.1 var(--sans); letter-spacing: -.03em; overflow-wrap: anywhere }
+.traffic-readings dd small { font: 480 12px/1 var(--sans); letter-spacing: 0 }
+.traffic-readings .traffic-delivered dd { color: var(--teal) }
+.traffic-readings [data-waiting=true] dd { color: var(--pending) }
+.traffic-notice { flex-basis: 100%; color: #684614; font: 570 14px/1.4 var(--sans) }
+@media (max-width: 1040px) {
+  .cap-strip { gap: 10px 16px }
+  .cap-strip .cap-transport-compact { gap: 12px }
+  .traffic-readings { gap: 8px 15px; padding-inline-start: 16px }
+}
+@media (max-width: 780px) {
+  .cap-strip { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 8px 16px; padding: 10px 13px }
+  .cap-strip .cap-transport-compact { justify-content: flex-start }
+  .cap-strip .cap-rate { flex: 1 1 auto; min-width: 85px; max-width: 190px }
+  .traffic-readings { grid-column: 1/-1; padding: 8px 0 0; border: 0; border-top: 1px solid #dbe1db; gap: 8px 24px }
+  .traffic-readings div { display: flex; align-items: baseline; gap: 5px }
+  .traffic-readings dd { font-size: 17px }
+  .traffic-notice { grid-column: 1/-1 }
+}
+@media (max-width: 545px) {
+  .cap-strip { grid-template-columns: minmax(0,1fr) auto }
+  .cap-strip .cap-transport-compact { display: contents }
+  .cap-strip .transport-key { grid-row: 1; grid-column: 2; min-width: 0 }
+  .cap-strip .cap-rate { grid-row: 2; grid-column: 1/-1; width: auto; max-width: none }
+  .cap-strip .cap-rate input { height: 25px }
+  .cap-strip .cap-ruler { font-size: 11px }
+  .traffic-readings { gap: 6px 16px; padding-top: 8px }
+  .traffic-readings div { display: grid; gap: 2px }
+  .traffic-readings dt { font-size: 12px }
+  .cap-return { font-size: 14px }
+}

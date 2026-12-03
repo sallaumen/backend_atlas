@@ -1,0 +1,218 @@
+.dist {
+  --dist-paper: #fffefa;
+  --dist-rule: #c5cfca;
+  --dist-muted: #485b57;
+  --dist-ink: #172927;
+  --dist-a: #0d5b50;
+  --dist-b: #386453;
+  --desk-inset: clamp(16px, 2vw, 30px);
+}
+.dist-station { min-width: 0 }
+.dist-config {
+  display: flex; align-items: end; flex-wrap: wrap; gap: 14px 24px;
+  padding: 10px 0 20px; border-bottom: 1px solid var(--dist-ink);
+}
+.dist-config .control-label { display: block; margin-bottom: 6px; font: 620 12px/1.3 var(--sans); letter-spacing: 0; text-transform: none; color: var(--dist-muted) }
+.dist-service, .kafka-key-form, .dist-mode { min-width: 0 }
+.dist-service .select-wrap { max-width: 100%; min-height: 40px; padding: 0 9px; border: 1px solid #acb9b2; border-radius: 4px; background: var(--dist-paper); color: var(--dist-ink) }
+.dist-service .select-wrap svg { right: 8px }
+.dist-service select { font: 630 15px/1.3 var(--sans); field-sizing: content; padding-right: 28px }
+.dist-config .mode-switch { display: inline-flex; min-height: 40px; padding: 3px; border-radius: 4px; background: #e6eae5; border: 1px solid #c7d0c8; }
+.dist-config .mode-switch button { font: 570 13px/1.3 var(--sans); border-radius: 2px; padding: 5px 10px; color: #394e49 }
+.dist-config .mode-switch button[aria-pressed=true] { background: var(--dist-paper); color: #123e34; box-shadow: 0 1px 2px #23382e16; border-color: #b2c3b7 }
+.kafka-size .mode-switch button { min-width: 30px; font-variant-numeric: tabular-nums }
+.kafka-key-form input { width: 13ch; min-width: 0; height: 40px; border: 1px solid #acb9b2; border-radius: 4px; padding: 7px 9px; color: var(--dist-ink); background: var(--dist-paper); font: 14px var(--mono) }
+.kafka-key-form small { display: block; max-width: 22ch; color: #8b3832; font-size: 12px; margin-top: 4px }
+.dist-controls { max-width: 100%; flex-wrap: wrap; gap: 8px }
+.dist-controls :is(.tool-btn,.btn) { min-height: 40px }
+.dist-scope-switch { display: flex; align-items: flex-start; justify-content: center; flex-direction: column; min-height: 40px; gap: 2px; margin-inline-start: auto }
+.dist-scope-switch .inline-link { font-size: 13px; text-align: left; color: var(--dist-a); text-decoration: underline; text-underline-offset: 3px }
+.dist-scope-switch button:disabled { opacity: 1; color: #586562; text-decoration: none }
+.dist-scope-switch small { color: var(--dist-muted); font-size: 12px }
+.dist-limit { flex-basis: 100%; font-size: 13px; color: var(--dist-muted); line-height: 1.45 }
+.dist-scope { border: 1px solid var(--dist-rule); border-top: 0; border-radius: 0 0 5px 5px; background: var(--dist-paper); color: var(--dist-ink) }
+.dist-figure-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 18px; padding: 18px var(--desk-inset); border-bottom: 1px solid var(--dist-rule) }
+.dist-figure-head h2, .kafka-ledger h2, .dist-note h2 { color: var(--dist-ink); font: 660 clamp(18px,1.55vw,23px)/1.14 var(--sans); letter-spacing: -.035em; }
+.dist-figure-head p,.dist-sample-note { margin-top: 3px; color: var(--dist-muted); font: 13px/1.45 var(--sans) }
+.dist-capacity-link { display: inline-flex; align-items: center; gap: 6px; text-decoration: underline; text-underline-offset: 3px; color: var(--dist-a); font-size: 13px; font-weight: 620 }
+.dist-sample-note { display: grid; border-left: 2px solid #ab7a43; padding-left: 11px; color: #70471b }
+.dist-plot, .kafka-map { padding: 22px var(--desk-inset); margin-inline: auto; max-width: 1120px }
+.dist-plot { display: grid; grid-template-columns: minmax(0,12fr) minmax(32px,8fr) minmax(0,21fr); align-items: center }
+.dist-origin {
+  display: grid; grid-template-columns: 32px minmax(0,1fr); align-items: center; gap: 8px 12px;
+  padding: 16px clamp(10px,1.3vw,18px); background: #eef3f7; border: 1px solid #b8c9d4;
+  border-left: 3px solid #285d90; border-radius: 3px; color: var(--dist-ink);
+}
+.dist-origin-name > span { color: var(--dist-muted); font-size: 12px }
+.dist-origin h3,.dist-lane h3 { font: 660 clamp(16px,1.42vw,21px)/1.18 var(--sans); letter-spacing: -.035em; }
+.dist-device { color: #285d90 }
+.dist-out-count { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px; grid-column: 1/-1; padding-top: 9px; border-top: 1px solid #c6d4dc; font-size: 13px; color: var(--dist-muted) }
+.dist-out-count b,.dist-count b { color: var(--dist-ink); font: 620 clamp(23px,2.1vw,32px)/1 var(--sans); font-variant-numeric: tabular-nums; letter-spacing: -.05em }
+.dist-harness { position: relative; align-self: stretch; min-width: 0; min-height: 0 }
+.dist-wiring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+.dist-wire { --signal: var(--dist-a) }
+.dist-wire.wire-b { --signal: var(--dist-b) }
+.dist-cable,.dist-transit { fill: none; vector-effect: non-scaling-stroke; stroke: var(--signal); stroke-width: 1.7 }
+.dist-cable { opacity: .72 }
+.dist-wire.wire-b .dist-cable { stroke-dasharray: 5 3 }
+.dist-wire.idle-wire .dist-cable { stroke: #778881; stroke-dasharray: 2 4 }
+.dist-transit, .kafka-flight { display: none }
+.dist-lanes { display: grid; gap: 12px; grid-auto-rows: 1fr }
+.dist-lane {
+  --signal: var(--dist-a); min-width: 0; padding: 11px 15px; border: 1px solid #bfcac3;
+  border-radius: 4px; background: #f9fbf7; color: var(--dist-ink);
+}
+.dist-lane.destination-b { --signal: var(--dist-b); border-color: #c3cec4; background: #f7f9f5 }
+.dist-lane.idle-lane { --signal: #596964; border-style: dashed; background: #f0f2ee }
+.dist-lane header { display: flex; align-items: center; gap: 9px }
+.dist-port { flex: none; width: 10px; height: 10px; border: 2px solid var(--signal); border-radius: 50%; background: var(--dist-paper) }
+.destination-b .dist-port { border-radius: 1px }
+.dist-lane header p { color: var(--dist-muted); margin-top: 3px; font: 12px/1.4 var(--mono) }
+.dist-count { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 2px 6px; text-align: right; font-size: 12px; color: var(--dist-muted); margin-left: auto }
+.dist-count b { color: var(--signal); font-size: clamp(21px,1.75vw,27px) }
+.dist-coverage { margin-top: 7px; display: grid; align-items: center; grid-template-columns: minmax(16px,1fr) auto; gap: 8px; color: var(--signal); font: 550 12px/1.4 var(--sans); font-variant-numeric: tabular-nums }
+.dist-coverage meter { appearance: none; border: 0; border-radius: 2px; background: #dce3df; height: 4px; width: 100%; overflow: hidden }
+.dist-coverage meter::-webkit-meter-bar { height: 4px; background: #dce3df; box-shadow: none; border: 0; border-radius: 2px }
+.dist-coverage meter::-webkit-meter-optimum-value { background: var(--signal); border-radius: 2px }
+.dist-coverage meter::-moz-meter-bar { background: var(--signal) }
+.dist-ids { min-height: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 5px }
+.dist-chip { font: 570 12px/1.5 var(--mono); color: var(--signal) }
+.dist-empty,.dist-elision { color: var(--dist-muted); font-size: 12px; line-height: 1.45 }
+.dist-reading { display: flex; align-items: baseline; gap: 10px; border-top: 1px solid var(--dist-rule); padding: 12px var(--desk-inset); color: #334a43; background: #f0f3ed; font: 14px/1.55 var(--sans) }
+.dist-reading svg { align-self: flex-start; margin-top: 3px; color: var(--dist-a) }
+.kafka-topic { display: flex; gap: 14px; align-items: baseline; margin-bottom: 10px; color: var(--dist-muted); font: 13px/1.45 var(--sans) }
+.kafka-map-label { display: inline-flex; align-items: center; gap: 7px }
+.kafka-topic b { color: var(--dist-ink); font: 640 14px var(--mono) }
+.kafka-plot { display: grid; grid-template-columns: minmax(0,17fr) minmax(36px,8fr) minmax(0,18fr); align-items: stretch; min-height: 175px }
+.kafka-partitions,.kafka-plot .dist-lanes { display: grid; grid-auto-rows: 1fr; gap: 0 }
+.kafka-partition,.kafka-plot .dist-lane { align-self: center; margin-block: 5px }
+.kafka-partition { min-width: 0; padding: 9px 12px; background: #eff3f5; border: 1px solid #c2cfd4; border-left: 3px solid #456d8a; border-radius: 3px; }
+.kafka-partition header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 3px; margin-bottom: 5px }
+.kafka-partition header b { color: var(--dist-ink); font: 650 15px var(--mono) }
+.kafka-partition header > span,.kafka-empty,.kafka-slots > small { color: var(--dist-muted); font: 12px/1.4 var(--sans) }
+.kafka-slots { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 20px }
+.kafka-slot { display: inline-flex; align-items: baseline; gap: 5px; padding: 1px 5px; border: 1px solid #c1cec7; border-radius: 2px; color: var(--dist-ink); background: #f8faf7; white-space: nowrap; font: 12px/1.45 var(--mono) }
+.kafka-slot b { font-weight: 620 }
+.kafka-slot small { color: var(--dist-muted); font-size: 11px }
+.kafka-ledger { min-width: 0; margin-top: 23px }
+.kafka-ledger header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 12px }
+.kafka-ledger p { font: 13px/1.45 var(--sans); color: var(--dist-muted) }
+.kafka-ledger table { width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed }
+.kafka-ledger th,.kafka-ledger td { padding: 7px 10px; font: 13px/1.45 var(--mono); border-bottom: 1px solid var(--dist-rule); overflow-wrap: anywhere }
+.kafka-ledger thead th { color: var(--dist-muted); background: #eaf0ea; border-top: 1px solid var(--dist-rule); font: 640 13px/1.3 var(--sans) }
+.kafka-ledger tbody th { font-weight: 650; color: var(--dist-ink) }
+.kafka-ledger .ledger-key { color: var(--dist-a) }
+.kafka-ledger th:nth-child(2) { width: 32% }
+.dist-note { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin-top: 22px; border-top: 1px solid var(--dist-rule); padding: 15px 0 }
+.dist-note h2 { font-size: 16px }
+.dist-note p { max-width: 79ch; margin-top: 5px; font: 14px/1.5 var(--sans); color: var(--dist-muted) }
+.dist-sources { display: flex; flex-wrap: wrap; gap: 6px 14px }
+.dist-note a { display: inline-flex; gap: 5px; align-items: center; color: var(--dist-a); font: 610 13px/1.5 var(--sans); text-underline-offset: 3px }
+
+@media(max-width:860px){
+  .dist-config { gap: 12px 15px }
+  .dist-count { flex-direction:column; gap:1px; align-items:flex-end }
+  .dist-plot { grid-template-columns: minmax(0,12fr) minmax(28px,5fr) minmax(0,21fr) }
+  .kafka-plot { grid-template-columns: minmax(0,15fr) minmax(28px,4fr) minmax(0,17fr) }
+}
+@media(max-width:650px){
+  .dist-config { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 12px 9px; padding-block: 6px 15px; }
+  .dist-service { grid-column: 1 / -1 }
+  .dist-service .select-wrap,.dist-service select { width: 100% }
+  .with-partitions .dist-service { grid-column: 1 }
+  .kafka-size { grid-column: 2; grid-row: 1 }
+  .dist-mode,.dist-scope-switch,.dist-limit,.dist-controls,.kafka-key-form { grid-column: 1/-1 }
+  .dist-mode { grid-row: 2 }
+  .dist-mode .mode-switch { display:flex }
+  .dist-mode .mode-switch button { flex: 1 }
+  .dist-config .mode-switch button { padding-inline: 6px; font-size: 12px }
+  .kafka-size .mode-switch button { min-width: 23px }
+  .dist-scope-switch { min-height: 30px; margin:0; flex-wrap:wrap; flex-direction:row; justify-content:flex-start; align-items:center; gap:6px 9px }
+  .kafka-key-form input { width: 100% }
+  .dist-figure-head { flex-wrap: wrap; padding: 14px 12px }
+  .dist-figure-head h2 { font-size: 18px }
+  .dist-figure-head p,.dist-capacity-link,.dist-reading { font-size: 13px }
+  .dist-plot,.kafka-map { padding: 14px 9px }
+  .dist-plot { grid-template-columns:minmax(68px,6fr) minmax(16px,2fr) minmax(0,12fr) }
+  .dist-origin { display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:8px 6px; }
+  .dist-device svg { width: 20px;height:20px }
+  .dist-origin-name > span { font-size:11px }
+  .dist-origin h3,.dist-lane h3 { font-size: 14px }
+  .dist-out-count { width:100%;gap:1px 4px;font-size:11px;padding-top:5px }
+  .dist-out-count b { font-size:20px }
+  .dist-lane { padding:9px 6px }
+  .dist-lane header { align-items:baseline;flex-wrap:wrap; gap:2px 5px }
+  .dist-port { width:7px;height:7px;border-width:1.5px }
+  .dist-count { flex-direction:row;align-items:baseline;gap:3px }
+  .dist-count b { font-size:18px }
+  .dist-count,.dist-lane header p,.dist-coverage,.dist-ids,.kafka-partition header > span {font-size:11px }
+  .dist-count-qualifier { display:none }
+  .dist-ids { min-height:17px;gap:2px 5px }
+  .dist-chip,.kafka-slot { font-size:11px }
+  .dist-reading { padding:10px 12px }
+  .dist-lanes { gap:8px }
+  .kafka-plot { grid-template-columns:minmax(0,12fr) minmax(15px,2fr) minmax(0,13fr) }
+  .kafka-partition { padding:7px 5px }
+  .kafka-slot { gap:3px;padding-inline:2px }
+  .kafka-ledger td,.kafka-ledger th,.kafka-ledger thead th { padding:6px 3px; font-size:12px }
+  .kafka-ledger th:nth-child(2) { width:27% }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .dist-transit { display: inline; stroke-width: 3px; stroke-linecap: round; stroke-dasharray: 10 125; animation: dist-travel .74s cubic-bezier(.3,0,.24,1) var(--delay,0s) both }
+  .dist-chip.fresh { animation: dist-arrival .76s cubic-bezier(.13,.63,.27,1) var(--delay,0s) both }
+  @keyframes dist-travel { 0% { stroke-dashoffset: 12; opacity: 0 } 12% { opacity: 1 } 80% { opacity: 1 } 100% { stroke-dashoffset: -103; opacity: 0 } }
+  @keyframes dist-arrival { 0%,40% { opacity: .33; transform: translateX(-3px) } 70% { opacity: 1; border-color: var(--signal) } 100% { opacity: 1; transform: none } }
+}
+.dist-flight { display: none }
+@media(min-width:651px) and (prefers-reduced-motion:no-preference) {
+  .dist-flight { --target-y: 24.5%; --bend-y: 42%; pointer-events: none; position: absolute; z-index: 1; display: block; transform: translate(-50%,-50%); background: #0d5b50; color: #e7f5f1; border: 1px solid #80bd9b; padding: 2px 4px; border-radius: 4px; font: 650 9px/1.2 var(--mono); animation: id-flight .74s linear var(--delay,0s) both }
+  .dist-flight.flight-b { --target-y: 75.5%; --bend-y: 58%; background: #386453; color: #fff; border-color: #386453 }
+  @keyframes id-flight {
+    0% { opacity: 0; left: 0; top: 50% }
+    20% { opacity: 0; left: 22%; top: 50% }
+    38% { opacity: 1; left: 37%; top: var(--bend-y) }
+    53% { opacity: 1; left: 40%; top: var(--target-y) }
+    90% { opacity: 1; left: 88%; top: var(--target-y) }
+    100% { opacity: 0; left: 100%; top: var(--target-y) }
+  }
+}
+
+@media(prefers-reduced-motion:no-preference) {
+  .kafka-slot.slot-fresh { animation: kafka-write .68s cubic-bezier(.17,.69,.26,1) both }
+  @keyframes kafka-write { 0% { background: #d2e7de; border-color: #237867 } 100% { background: #f8faf7; border-color: #c1cec7 } }
+}
+@media(min-width:651px) and (prefers-reduced-motion:no-preference) {
+  .kafka-flight {
+    position: absolute; z-index: 2; display: block; pointer-events: none; transform: translate(-50%,-50%);
+    color: #bbf7d5; background: #143b30; border: 1px solid #7cb89d; border-radius: 3px;
+    padding: 2px 4px; font: 650 10px/1.2 var(--mono); animation: kafka-flight .74s linear var(--delay,0s) both;
+  }
+  .kafka-flight.flight-b { color: #fff; border-color: #386453; background: #386453 }
+  @keyframes kafka-flight {
+    0% { opacity: 0; top: var(--from); left: 0 }
+    16% { opacity: 1; top: calc(var(--from) * .94 + var(--to) * .06); left: 18% }
+    50% { opacity: 1; top: calc((var(--from) + var(--to)) / 2); left: 50% }
+    84% { opacity: 1; top: calc(var(--from) * .06 + var(--to) * .94); left: 82% }
+    100% { opacity: 0; top: var(--to); left: 100% }
+  }
+}
+
+@media(pointer:coarse) {
+  .dist-config .mode-switch button,.dist-config .select-wrap,.dist-config select,.dist-controls :is(.tool-btn,.btn),.kafka-key-form input { min-height:44px }
+}
+
+.dist-probe { display:flex; align-items:center; flex-wrap:wrap; gap:8px 20px; margin-top:18px; padding:12px 15px; border-left:3px solid var(--production); background:var(--white) }
+.dist-probe-form,.dist-pinned-record,.dist-probe-hint { display:flex; align-items:center; gap:9px; flex-wrap:wrap }
+.dist-probe-form label { font-weight:650 }
+.dist-probe-form input { width:9ch; min-height:38px; border:1px solid #8fa299; border-radius:4px; padding:5px 8px; font:14px var(--mono); background:var(--white); color:var(--ink) }
+.dist-probe-hint,.dist-pinned-record span { color:var(--muted); font-size:14px }
+.dist-pinned-record { gap:7px 16px; font-variant-numeric:tabular-nums }
+.dist-pinned-record strong { color:var(--production) }
+.dist-pinned-record b { color:var(--ink) }
+.dist-pinned-record button,.record-pin { color:var(--teal); text-underline-offset:3px; text-decoration:underline; background:transparent; border:0 }
+.record-pin { font:inherit; padding:4px; margin-left:-4px }
+#dist-pin-error { color:var(--error); font-size:14px }
+@media(pointer:coarse) { .dist-probe input,.dist-probe button,.record-pin { min-height:44px } }
+.kafka-partition[data-tracked=true],.dist-lane[data-tracked=true] { outline:2px solid var(--production); outline-offset:-2px }
+.dist-tracked-note { display:flex; align-items:center; gap:5px; color:var(--production); font:600 13px/1.4 var(--sans); margin:3px 0 }
+.dist-wire.wire-tracked .dist-cable { stroke-width:3; stroke:var(--production) }

@@ -1,0 +1,30 @@
+import { expect, test } from "playwright/test";
+
+test("o destino do DLX cai, a quorum retém o ID e um confirm perdido duplica na DLQ", async ({page}) => {
+  await page.goto("/labs/mensageria/capacidade?servico=rabbitmq&ensaio=dlx-indisponivel#live-rabbitmq");
+  const lab = page.locator(".phx-connected #rb-dlx");
+  const metric = id => lab.locator("#rd-" + id);
+  const value = async id => parseInt(await metric(id).textContent(), 10);
+  await expect(metric("destination")).toHaveValue("unavailable");
+  await expect.poll(() => value("pending")).toBeGreaterThanOrEqual(2);
+  await page.locator("#cap-play").click();
+  const held = await value("pending");
+  expect(await value("lost")).toBe(held);
+  await metric("destination").selectOption("available");
+  await metric("confirm").click();
+  const rate = page.locator("#cap-producer-rate");
+  await rate.focus();
+  await rate.press("Home");
+  await page.locator("#cap-play").click();
+  await expect(metric("evidence")).toContainText("confirm dessa transferência se perdeu");
+  await expect(metric("duplicates")).toHaveText("1");
+  await expect(metric("evidence")).toContainText("chegou outra vez");
+  await expect(metric("confirmed")).toHaveText(String(held));
+  expect(await value("safe-copies")).toBe(held + 1);
+  expect(await value("default-copies")).toBe(0);
+  await page.locator("#rb-section-channels").click();
+  await page.locator("#rb-section-dlx").click();
+  await page.reload();
+  await expect(metric("duplicates")).toHaveText("1");
+  await expect(page.locator("#rb-section-dlx")).toHaveAttribute("aria-pressed", "true");
+});

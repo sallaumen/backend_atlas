@@ -1,0 +1,116 @@
+<div id="observatory" class="studio ob" style="--ob-cadence: 1000ms">
+  <a href="#workspace" class="skip-link">Ir para o conteúdo</a>
+  <BackendAtlasWeb.Studio.bar tab={:overview} />
+  <main id="workspace" class="studio-main ob-main" tabindex="-1">
+    <header class="studio-heading ob-heading">
+      <div>
+        <h1>Falhas de entrega</h1>
+        <p>
+          Interrompa a conexão ou envenene uma mensagem e acompanhe seu destino em cinco serviços.
+        </p>
+      </div>
+    </header>
+    <BackendAtlasWeb.CapacityPanel.panel
+      profile={@expanded}
+      view={@capacity}
+      running={@capacity_running}
+      expanded={false}
+    />
+    <ObservatoryControls.controls
+      v={@v}
+      running={@capacity_running}
+      settings={@settings}
+      error={@input_error}
+    />
+    <section class="ob-board" data-network={@v.network_state} aria-labelledby="ob-board-title">
+      <div class="ob-board-head">
+        <div class="ob-board-name">
+          <span
+            class={["ob-status", @capacity_running && "on", @v.network_state]}
+            aria-hidden="true"
+          ></span>
+          <h2 id="ob-board-title">
+            {case @mode do
+              "rules" -> "Contratos por serviço"
+              "id" -> "Trajeto do mesmo ID"
+              _ -> "Fluxo por serviço"
+            end}
+          </h2>
+          <span
+            class="ob-state"
+            id="ob-network"
+            title={
+              if @v.network_state == :retransmitting,
+                do:
+                  "O enlace dos leitores permanece conectado. Uma entrega ou confirmação em trânsito pode esperar um ciclo."
+            }
+          >{cond do
+            @v.network_state == :cut -> "Leitores desconectados"
+            @v.network_state == :retransmitting -> "Retransmissão · leitores conectados"
+            @capacity_running -> "Em execução"
+            true -> "Pausado"
+          end}</span>
+        </div>
+        <div class="ob-view-switch" role="group" aria-label="Visualização dos serviços">
+          <button
+            id="ob-view-flow"
+            phx-click="mode"
+            phx-value-mode="flow"
+            aria-pressed={to_string(@mode == "flow")}
+          ><.icon name={:activity} size={14} />Fluxo</button>
+          <button
+            id="ob-view-id"
+            phx-click="mode"
+            phx-value-mode="id"
+            aria-pressed={to_string(@mode == "id")}
+          ><.icon name={:fork} size={14} />Mesmo ID</button>
+          <button
+            id="ob-view-rules"
+            phx-click="mode"
+            phx-value-mode="rules"
+            aria-pressed={to_string(@mode == "rules")}
+          ><.icon name={:book} size={14} />Contratos</button>
+        </div>
+      </div>
+      <div
+        :if={@v.source_waiting or @v.blocked > 0}
+        id="ob-backpressure"
+        class="ob-source-wait"
+      >
+        <b id="ob-blocked">{@v.blocked}</b>
+        ofertas descartadas na entrada da inspeção. Cada linha comporta {@v.buffer_limit} cópias.
+      </div>
+      <BackendAtlasWeb.ObservatoryComparison.header :if={@mode == "id"} trace={hd(@v.rows).trace} />
+      <div
+        class={["ob-columns", @mode == "rules" && "ob-rules-grid", @mode == "id" && "ob-id-grid"]}
+        aria-hidden="true"
+      >
+        <span>Serviço</span>
+        <%= case @mode do %>
+          <% "flow" -> %>
+            <span class="ob-rail-title">Origem → serviço → leitores</span><span>Paralelismo</span><span>No handler</span><span>Falhas</span>
+          <% "id" -> %>
+            <span>Última etapa</span><span>Cópias pendentes</span><span>Trabalho acumulado do ID</span>
+          <% "rules" -> %>
+            <span>Ponto forte</span><span>Limite deste perfil</span><span>Destino após falha</span>
+        <% end %>
+      </div>
+      <ObservatoryRows.row
+        :for={row <- @v.rows}
+        row={row}
+        room={@capacity}
+        room_pid={@capacity_room}
+        workers={@v.workers}
+        mode={@mode}
+        selected={@expanded == row.id}
+        focus_detail={@focus_detail}
+        production={@capacity.producer_rate}
+        running={@capacity_running}
+        pulses={Map.get(@pulses, row.id, [])}
+      />
+    </section>
+    <p class="ob-count-note">
+      A fonte oferece IDs por segundo. A inspeção aceita os que cabem e avança uma fase por leitor, inclusive com a produção em zero. Entregas e perdas contam cópias por destino.
+    </p>
+  </main>
+</div>

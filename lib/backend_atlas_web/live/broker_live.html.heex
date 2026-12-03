@@ -1,0 +1,192 @@
+<div class="studio br-studio">
+  <a href="#workspace" class="skip-link">Ir para o conteúdo</a>
+  <Studio.bar tab={:brokers} />
+  <main id="workspace" class="studio-main br-main" tabindex="-1">
+    <header class="studio-heading">
+      <div>
+        <h1>Brokers locais</h1>
+        <p>
+          Publique um pedido nos dois serviços e siga seu ID da primeira entrega até a confirmação.
+        </p>
+      </div>
+      <div class="br-actions">
+        <a class="br-button br-primary bw-entry" href="/labs/mensageria/brokers/broadway">Estudar pipelines Broadway</a>
+        <button class="br-button" phx-click="refresh" disabled={!@connected}>Atualizar leitura</button>
+      </div>
+    </header>
+    <form class="br-publish" phx-submit="publish">
+      <div>
+        <label for="br-order">Pedido</label><input
+          id="br-order"
+          name="order"
+          value="pedido-42"
+          maxlength="120"
+          required
+          disabled={!@connected}
+        />
+      </div>
+      <button
+        id="br-publish"
+        class="br-button br-primary"
+        disabled={!@connected or @busy.rabbit or @busy.kafka}
+      >Publicar nos dois</button>
+      <p>
+        O Atlas envia o mesmo ID em duas operações independentes. Cada broker devolve seu próprio recibo.
+      </p>
+      <p :if={@input_error} class="br-error" role="alert">{@input_error}</p>
+    </form>
+    <div class="br-pair">
+      <article class="br-card br-rabbit" aria-labelledby="br-rabbit-title">
+        <header>
+          <h2 id="br-rabbit-title">RabbitMQ</h2><span>AMQP 0-9-1</span>
+        </header>
+        <p>
+          O exchange <code>atlas.eventos</code>
+          encaminha <code>pedido.criado</code>
+          à fila <code>atlas.pedidos</code>.
+        </p>
+        <BackendAtlasWeb.BrokerPanel.status
+          result={@status.rabbit}
+          start_command="bin/brokers up rabbitmq"
+        />
+        <div class="br-actions">
+          <button
+            id="br-receive"
+            class="br-button br-primary"
+            phx-click="rabbit-receive"
+            disabled={!@connected or @busy.rabbit}
+          >Receber da fila</button>
+          <a
+            href="http://127.0.0.1:15672/#/queues/atlas/atlas.pedidos"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Abrir RabbitMQ Management ↗</a>
+        </div>
+        <p class="br-note">
+          No painel, entre com <code>atlas</code>
+          e a senha local padrão <code>atlas-local</code>. Ao receber, veja a mensagem passar de
+          <b>Ready</b>
+          para <b>Unacked</b>. O painel atualiza em intervalos de alguns segundos.
+        </p>
+        <div :if={@delivery} id="br-held" class="br-held" aria-live="polite">
+          <strong>Entrega aguardando ACK</strong>
+          <span>{@delivery.order} · <code>{@delivery.id}</code></span>
+          <small>Delivery tag {@delivery.tag} · redelivered={to_string(@delivery.redelivered)}</small>
+          <div class="br-actions">
+            <button
+              id="br-ack"
+              class="br-button br-primary"
+              phx-click="settle"
+              phx-value-mode="finish"
+            >Processar e dar ACK</button>
+            <button
+              id="br-release"
+              class="br-button"
+              phx-click="settle"
+              phx-value-mode="interrupt"
+            >Fechar sem ACK</button>
+          </div>
+          <small>Fechar a aba ou esperar dois minutos libera a entrega.</small>
+        </div>
+        <p :if={@busy.rabbit and !@delivery} role="status" class="br-note">
+          Aguardando o RabbitMQ…
+        </p>
+        <BackendAtlasWeb.BrokerPanel.receipts id="br-rabbit-log" entries={@log.rabbit} />
+      </article>
+      <article class="br-card br-kafka" aria-labelledby="br-kafka-title">
+        <header>
+          <h2 id="br-kafka-title">Apache Kafka</h2><span>KRaft · 1 broker</span>
+        </header>
+        <p>
+          O produtor grava no tópico <code>atlas.pedidos</code>. O grupo <code>atlas-estudo</code>
+          guarda sua posição na partição 0.
+        </p>
+        <BackendAtlasWeb.BrokerPanel.status
+          result={@status.kafka}
+          start_command="bin/brokers up kafka"
+        />
+        <div class="br-actions">
+          <button
+            id="br-commit"
+            class="br-button br-primary"
+            phx-click="kafka-consume"
+            phx-value-mode="finish"
+            disabled={!@connected or @busy.kafka}
+          >Consumir e fazer commit</button>
+          <button
+            id="br-interrupt"
+            class="br-button"
+            phx-click="kafka-consume"
+            phx-value-mode="interrupt"
+            disabled={!@connected or @busy.kafka}
+          >Ler sem commit</button>
+          <button
+            id="br-replay"
+            class="br-link"
+            phx-click="replay"
+            disabled={@busy.kafka or is_nil(@last_offset)}
+          >Reler pelo offset{if @last_offset, do: " #{@last_offset}"}</button>
+          <a
+            href="http://127.0.0.1:18080/ui/clusters/atlas/all-topics/atlas.pedidos/messages"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Abrir tópico no Kafbat UI ↗</a>
+        </div>
+        <p class="br-note">
+          Leia sem commit e consuma de novo. Compare o offset nas duas entregas. Depois do commit, releia o registro e confira a posição do grupo.
+        </p>
+        <p :if={@busy.kafka} role="status" class="br-note">Aguardando o Kafka…</p>
+        <BackendAtlasWeb.BrokerPanel.receipts id="br-kafka-log" entries={@log.kafka} />
+      </article>
+    </div>
+    <section class="br-study" aria-labelledby="br-code">
+      <h2 id="br-code">A mesma entrega em Elixir</h2>
+      <div class="br-pair">
+        <section>
+          <h3>RabbitMQ · confirmar uma entrega</h3>
+          <p>
+            <code>Basic.qos</code>
+            limita o consumidor a uma entrega pendente. O handler valida o pedido e usa o
+            <code>delivery_tag</code>
+            no canal que o recebeu. Se o canal fechar primeiro, a fila pode entregá-lo outra vez.
+          </p>
+          <pre aria-label="Confirmação no consumidor RabbitMQ"><code>Basic.ack(channel, delivery_tag)</code></pre>
+          <details>
+            <summary>Ver produtor e consumidor AMQP</summary><pre><code>{@sources["rabbit"]}</code></pre>
+          </details>
+          <a
+            href="https://www.rabbitmq.com/tutorials/tutorial-two-elixir"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Tutorial oficial em Elixir ↗</a>
+        </section>
+        <section>
+          <h3>Kafka · confirmar uma posição</h3>
+          <p>
+            Depois que o handler valida o pedido,
+            <code phx-no-curly-interpolation>{:ok, :commit, estado}</code>
+            autoriza o brod a gravar o progresso. O Atlas consulta o coordenador até observar o próximo offset. A retenção do tópico permite reler o registro.
+          </p>
+          <pre aria-label="Confirmação no consumidor Kafka"><code phx-no-curly-interpolation>{:ok, :commit, :done}</code></pre>
+          <details>
+            <summary>Ver produtor, grupo e replay</summary><pre><code>{@sources["kafka"]}</code></pre>
+          </details>
+          <details>
+            <summary>Ver callback do consumidor</summary><pre><code>{@sources["kafka_consumer"]}</code></pre>
+          </details>
+          <a
+            href="https://hexdocs.pm/brod/brod_group_subscriber_v2.html"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Contrato do callback brod ↗</a>
+        </section>
+      </div>
+      <details class="br-question">
+        <summary>E se o banco gravar o pedido e o consumidor cair antes de confirmar?</summary>
+        <p>
+          O mesmo pedido pode chegar de novo nos dois serviços. Use o ID do evento como chave única e grave o ID junto com a mudança de negócio na mesma transação. Após o commit do banco, envie o ACK ou autorize o commit do offset. Assim, a segunda entrega encontra o efeito já registrado.
+        </p>
+      </details>
+    </section>
+  </main>
+</div>

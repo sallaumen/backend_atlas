@@ -1,0 +1,21 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4.4.1-management-alpine
+    hostname: atlas-rabbit
+    environment:
+      RABBITMQ_DEFAULT_USER: atlas
+      RABBITMQ_DEFAULT_PASS: ${ATLAS_RABBIT_PASSWORD:-atlas-local}
+      RABBITMQ_DEFAULT_VHOST: atlas
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - rabbit_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 8s
+      retries: 12
+      start_period: 20s
+volumes:
+  rabbit_data:

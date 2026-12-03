@@ -1,0 +1,33 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+action=${1:-up}
+mode=${2:-rabbitmq}
+case "$mode" in rabbitmq|kafka|all) ;; *) echo "Unknown integration: $mode" >&2; exit 2 ;; esac
+
+case "$action" in
+  up)
+    docker compose up -d --wait pipeline-db
+    docker compose exec -T pipeline-db psql -X -v ON_ERROR_STOP=1 -U atlas -d atlas < priv/ingestion/schema.sql
+    if [ "$mode" = rabbitmq ] || [ "$mode" = all ]; then
+      docker compose up -d --wait rabbitmq
+      ATLAS_BROADWAY=0 bin/mix run -e ':ok = BackendAtlas.Brokers.Rabbit.setup(); :ok = BackendAtlas.Ingestion.RabbitMQ.Publisher.setup()'
+    fi
+    if [ "$mode" = kafka ] || [ "$mode" = all ]; then
+      docker compose up -d --wait kafka kafka-ui
+      docker compose exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server 127.0.0.1:9092 --create --if-not-exists --topic atlas.pedidos --partitions 1 --replication-factor 1
+      docker compose exec -T kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server 127.0.0.1:9092 --create --if-not-exists --topic atlas.reservas.v1 --partitions 3 --replication-factor 1
+    fi
+    ;;
+  workers)
+    default_port=4128
+    if [ "$mode" = kafka ]; then default_port=4129; fi
+    export ATLAS_BROADWAY="$mode" PORT="${PORT:-$default_port}"
+    exec bin/mix phx.server
+    ;;
+  progress) docker compose exec -T kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server 127.0.0.1:9092 --group atlas-reservas-v1 --describe ;;
+  stop) docker compose stop ;;
+  status) docker compose ps ;;
+  offsets) docker compose exec -T kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server 127.0.0.1:9092 --group atlas-estudo --describe ;;
+  *) echo "Usage: bin/brokers [up|workers] [rabbitmq|kafka|all], or [stop|status|offsets|progress]" >&2; exit 2 ;;
+esac

@@ -1,0 +1,69 @@
+.amqp-routing {padding:16px var(--desk-inset) 12px; min-width:0; color:var(--dist-ink)}
+.amqp-config,.amqp-config form,.amqp-bindings,.amqp-bindings > div,.amqp-signals label,.amqp-recent,.amqp-record,.amqp-observation header,.amqp-observation form {display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.amqp-config {justify-content:space-between;gap:8px 20px}
+.amqp-routing :is(label,.amqp-path dt,.amqp-counters dt,.amqp-hint,.amqp-recent > span,.amqp-source,.amqp-map small){color:var(--dist-muted);font:500 13px/1.4 var(--sans)}
+.amqp-routing :is(input[type=text],select,button){min-height:34px;border-radius:3px;border:1px solid #a8b7ad;background:#fafbf8;color:var(--dist-ink);padding:4px 9px;font:560 13px/1.35 var(--sans)}
+.amqp-routing :is(input[type=text],select){background:white;font-family:var(--mono);min-width:0}
+.amqp-routing button {cursor:pointer}
+.amqp-routing button:hover {border-color:var(--dist-a)}
+.amqp-routing button:disabled {opacity:.66;cursor:default}
+.amqp-routing :is(.amqp-text-btn,.amqp-recent button){background:none;color:var(--dist-a);border-color:transparent;text-decoration:underline;text-underline-offset:3px}
+.amqp-signals input{accent-color:var(--dist-a);width:16px;height:16px}
+.amqp-bindings {margin-top:11px;align-items:end}
+.amqp-bindings label{min-width:0;flex:1 1 130px;font-weight:650}
+.amqp-bindings label span{font-weight:500}
+.amqp-bindings input{display:block;width:100%;margin-top:3px}
+.amqp-bindings>div{gap:2px 8px}
+.amqp-bindings button[type=submit]{background:#205b4e;color:#fff;border-color:#205b4e}
+.amqp-hint,.amqp-error{margin:6px 0}
+.amqp-error {font:550 13px/1.4 var(--sans);color:#89372f}
+.amqp-counters,.amqp-path{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 14px; margin:14px 0 0}
+.amqp-counters {border-block:1px solid var(--dist-rule);padding:8px 0}
+.amqp-counters div{border-inline-start:2px solid #b8c8bf;padding-inline-start:9px}
+.amqp-counters dd{font:660 22px/1.22 var(--mono);margin:2px 0 0;font-variant-numeric:tabular-nums}
+.amqp-counters [data-alert=true]{border-color:#a56344;color:#874228}
+.amqp-map{display:grid;grid-template-columns:minmax(72px,.25fr) minmax(0,1fr); align-items:center;gap:22px;max-width:760px;margin:14px auto 16px}
+.amqp-map-key{border-left:3px solid #467593;background:#e6eef3;color:#284b60;padding:8px 10px;font:550 12px/1.3 var(--sans)}
+.amqp-map-key b,.amqp-map-key code{display:block}
+.amqp-map-key code{font:650 15px/1.5 var(--mono)}
+.amqp-destinations{position:relative;display:grid;row-gap:5px}
+.amqp-lane,.amqp-destinations.is-shared{display:grid;grid-template-columns:minmax(65px,.55fr) minmax(0,1fr);column-gap:20px;align-items:center}
+.amqp-destinations.is-shared .amqp-lane{display:block;grid-column:2}
+.amqp-queue.shared{grid-row:1/3}
+.amqp-map :is(.amqp-queue,.amqp-worker){position:relative;border:1px solid #b6c3b9;border-radius:3px;padding:5px 8px;color:#526058;font:600 13px/1.35 var(--sans)}
+.amqp-map [data-hit=true]{border-color:#608b74;background:#edf4ec;color:#1a4d39}
+.amqp-map :is(.amqp-queue,.amqp-worker)::before{content:'';width:18px;border-top:1px dashed #acb9ac;position:absolute;left:-20px;top:50%}
+.amqp-map [data-hit=true]::before{border-top:2px solid #507b60}
+.amqp-worker{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 6px;align-items:baseline}
+.amqp-worker strong{font:650 16px/1.3 var(--mono);font-variant-numeric:tabular-nums}
+.amqp-worker small{grid-column:1/-1}
+.amqp-observation{background:#f1f4ee;padding:12px min(2vw,16px);border-left:3px solid #789485}
+.amqp-observation header{justify-content:space-between}
+.amqp-observation h3{font:650 16px/1.25 var(--sans);margin:0;letter-spacing:-.02em}
+.amqp-observation input{width:9ch}
+.amqp-record{margin:10px 0 0;gap:4px 10px}
+.amqp-record>strong{font:650 20px/1.3 var(--mono)}
+.amqp-record code,.amqp-path dd{font:600 13px/1.5 var(--mono);overflow-wrap:anywhere}
+.amqp-record>span{font:600 13px/1.4 var(--sans);color:#275b42}
+[data-rabbit-disposition=returned] .amqp-record>span,[data-rabbit-disposition=discarded] .amqp-record>span{color:#853f29}
+.amqp-path {margin:8px 0 0}
+.amqp-path dd{margin:3px 0 0}
+.amqp-channel dd{color:#2e5672}
+.amqp-recent{margin:8px 0 0;gap:2px 4px}
+.amqp-recent button{font:550 12px var(--mono);padding:2px 6px;min-height:30px}
+.amqp-recent button[data-routed=false]{color:#8c432f}
+.amqp-recent button[aria-pressed=true]{background:#dce8da;border:1px solid #a4b7a4}
+.amqp-source{margin-top:10px;max-width:100ch}
+.amqp-source code{display:inline;white-space:normal;overflow-wrap:anywhere}.amqp-arrival{display:none}
+@media(max-width:690px){.amqp-counters,.amqp-path{grid-template-columns:repeat(2,minmax(0,1fr))}.amqp-bindings>div{flex-basis:100%}.amqp-routing{padding:12px}.amqp-config form{gap:4px 8px}.amqp-map,.amqp-lane,.amqp-destinations.is-shared{column-gap:12px}.amqp-map :is(.amqp-queue,.amqp-worker)::before{width:10px;left:-12px}.amqp-observation header{align-items:start}}
+@media(max-width:390px){.amqp-map{grid-template-columns:57px minmax(0,1fr)}.amqp-map-key{padding:5px}.amqp-lane,.amqp-destinations.is-shared{grid-template-columns:60px minmax(0,1fr)}.amqp-map :is(.amqp-queue,.amqp-worker){padding:4px}.amqp-worker{grid-template-columns:1fr}.amqp-worker strong,.amqp-worker small{display:inline}.amqp-recent{gap:2px}}
+@media(pointer:coarse){.amqp-routing :is(input[type=text],select,button){min-height:44px}.amqp-signals label{min-height:44px}}
+
+.amqp-map-key{position:relative}
+.amqp-map-key::after{content:"";position:absolute;left:100%;width:11px;top:50%;border-top:1px solid #9bab9e}
+.amqp-destinations:not(.is-shared)::before{content:"";position:absolute;left:-12px;top:25%;bottom:25%;border-inline-start:1px solid #9bab9e}
+@media(max-width:690px){.amqp-map-key::after{width:7px}.amqp-destinations:not(.is-shared)::before{left:-6px}}
+@media(prefers-reduced-motion:no-preference){
+ .amqp-arrival{display:block;position:absolute;left:-5px;top:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:#276c50;animation:amqp-arrival 300ms ease-out both}
+ @keyframes amqp-arrival{from{transform:translateX(-10px);opacity:0}55%{opacity:1}to{transform:translateX(2px);opacity:0}}
+}
