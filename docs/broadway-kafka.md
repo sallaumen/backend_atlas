@@ -6,7 +6,7 @@ Publish a keyed reservation, follow its partition and observe which offsets the 
 
 ## Start the study
 
-Use the [project prerequisites](../README.md#run-the-simulator) and Docker Compose. Run these commands from the repository root.
+Use the [project prerequisites](../README.md#local-setup) and Docker Compose. Run these commands from the repository root.
 
 ```sh
 bin/mix deps.get
